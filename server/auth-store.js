@@ -23,12 +23,22 @@ class AuthError extends Error {
 }
 
 function hasAuthStoreConfig() {
-    return Boolean(process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN);
+    const { url, token } = getRedisConfig();
+    return Boolean(url && token);
+}
+
+function getRedisConfig() {
+    return {
+        url: process.env.UPSTASH_REDIS_REST_URL
+            || process.env.UPSTASH_REDIS_REST_KV_REST_API_URL,
+        token: process.env.UPSTASH_REDIS_REST_TOKEN
+            || process.env.UPSTASH_REDIS_REST_KV_REST_API_TOKEN
+    };
 }
 
 async function redis(command) {
-    const baseUrl = process.env.UPSTASH_REDIS_REST_URL?.replace(/\/$/, '');
-    const token = process.env.UPSTASH_REDIS_REST_TOKEN;
+    const { url, token } = getRedisConfig();
+    const baseUrl = url?.replace(/\/$/, '');
     if (!baseUrl || !token) {
         throw new AuthError(503, 'AUTH_NOT_CONFIGURED', 'Authentication storage is not configured yet.');
     }
