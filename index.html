@@ -277,34 +277,46 @@
 
                     <!-- MODE OF TRANSPORT SELECTOR -->
                     <div class="transport-selector-container">
-                        <label class="transport-label"><i class="fa-solid fa-route"></i> Mode of Transport:</label>
-                        <div class="transport-pills">
+                        <label class="transport-label"><i class="fa-solid fa-route"></i> Are you travelling with your Own Vehicle?</label>
+                        <div class="vehicle-ownership-row" role="group" aria-label="Vehicle ownership">
+                            <button type="button" class="ownership-btn active" id="own-vehicle-yes" data-ownership="own">
+                                <i class="fa-solid fa-key"></i> Yes — Own Vehicle (Car / Bike)
+                            </button>
+                            <button type="button" class="ownership-btn" id="own-vehicle-no" data-ownership="transit">
+                                <i class="fa-solid fa-taxi"></i> No — Rented Cab / Public Transit
+                            </button>
+                        </div>
+
+                        <div class="transport-pills" id="own-vehicle-pills">
                             <button type="button" class="transport-btn active" data-mode="car">
                                 <i class="fa-solid fa-car"></i>
                                 <div class="t-info">
                                     <strong>Car</strong>
-                                    <small>Own Vehicle</small>
+                                    <small>Own Vehicle (Fuel + Tolls)</small>
                                 </div>
                             </button>
                             <button type="button" class="transport-btn" data-mode="bike">
                                 <i class="fa-solid fa-motorcycle"></i>
                                 <div class="t-info">
                                     <strong>Bike</strong>
-                                    <small>Own Vehicle</small>
+                                    <small>Own Vehicle (Fuel)</small>
                                 </div>
                             </button>
+                        </div>
+
+                        <div class="transport-pills hidden" id="rented-transit-pills">
                             <button type="button" class="transport-btn" data-mode="cab">
                                 <i class="fa-solid fa-taxi"></i>
                                 <div class="t-info">
                                     <strong>Rented Cab</strong>
-                                    <small>Estimated fare</small>
+                                    <small>Intercity + Local Cab</small>
                                 </div>
                             </button>
                             <button type="button" class="transport-btn" data-mode="bus">
                                 <i class="fa-solid fa-bus"></i>
                                 <div class="t-info">
                                     <strong>Bus</strong>
-                                    <small>Intercity</small>
+                                    <small>Intercity AC</small>
                                 </div>
                             </button>
                             <button type="button" class="transport-btn" data-mode="train">
@@ -402,6 +414,7 @@
                                 <span><i class="fa-solid fa-martini-glass-citrus"></i> Nightlife</span>
                             </label>
                         </div>
+                        <p id="trip-allocation-preview" class="trip-allocation-preview"></p>
                         <p id="trip-form-feedback" class="trip-form-feedback" aria-live="polite"></p>
                     </fieldset>
 
@@ -475,11 +488,11 @@
                 <div class="budget-card">
                     <h3><i class="fa-solid fa-list-check"></i> Expense Categories</h3>
                     <ul class="categories-list">
-                        <li><span><i class="fa-solid fa-plane"></i> Transportation</span> <strong>₹0</strong></li>
-                        <li><span><i class="fa-solid fa-hotel"></i> Accommodation</span> <strong>₹0</strong></li>
-                        <li><span><i class="fa-solid fa-utensils"></i> Food & Dining</span> <strong>₹0</strong></li>
-                        <li><span><i class="fa-solid fa-ticket"></i> Activities & Entertainment</span> <strong>₹0</strong></li>
-                        <li><span><i class="fa-solid fa-bag-shopping"></i> Shopping & Misc</span> <strong>₹0</strong></li>
+                        <li><span><i class="fa-solid fa-plane"></i> Transportation</span> <strong id="budget-cat-transport">₹0</strong></li>
+                        <li><span><i class="fa-solid fa-hotel"></i> Accommodation</span> <strong id="budget-cat-stay">₹0</strong></li>
+                        <li><span><i class="fa-solid fa-utensils"></i> Food &amp; Dining</span> <strong id="budget-cat-food">₹0</strong></li>
+                        <li><span><i class="fa-solid fa-ticket"></i> Activities &amp; Entertainment</span> <strong id="budget-cat-activities">₹0</strong></li>
+                        <li><span><i class="fa-solid fa-bag-shopping"></i> Shopping &amp; Misc</span> <strong id="budget-cat-shopping">₹0</strong></li>
                     </ul>
                 </div>
 
