@@ -330,43 +330,12 @@
                                 <button type="button" class="live-place-category-btn" data-live-place-category="nightlife" aria-pressed="false"><i class="fa-solid fa-martini-glass-citrus"></i> Nightlife</button>
                             </div>
 
-                            <div class="live-place-filters" aria-label="Filter place suggestions">
-                                <label for="live-place-price-min">Budget range (Google price level)</label>
-                                <div class="live-place-price-range">
-                                    <select id="live-place-price-min" aria-label="Minimum Google price level">
-                                        <option value="">Any</option>
-                                        <option value="0">Free</option>
-                                        <option value="1">₹ Budget</option>
-                                        <option value="2">₹₹ Moderate</option>
-                                        <option value="3">₹₹₹ High</option>
-                                        <option value="4">₹₹₹₹ Premium</option>
-                                    </select>
-                                    <span>to</span>
-                                    <select id="live-place-price-max" aria-label="Maximum Google price level">
-                                        <option value="">Any</option>
-                                        <option value="0">Free</option>
-                                        <option value="1">₹ Budget</option>
-                                        <option value="2">₹₹ Moderate</option>
-                                        <option value="3">₹₹₹ High</option>
-                                        <option value="4">₹₹₹₹ Premium</option>
-                                    </select>
-                                </div>
-                                <label for="live-place-min-rating">Minimum rating</label>
-                                <select id="live-place-min-rating" aria-label="Minimum star rating">
-                                    <option value="0">Any rating</option>
-                                    <option value="3">3+ stars</option>
-                                    <option value="3.5">3.5+ stars</option>
-                                    <option value="4">4+ stars</option>
-                                    <option value="4.5">4.5+ stars</option>
-                                </select>
-                            </div>
                         </div>
 
-                        <p class="live-place-budget-note"><i class="fa-solid fa-circle-info"></i> Google price levels are approximate comparisons, not exact ticket or room prices. The trip budget planner still uses TripMate's saved cost estimates.</p>
-                        <p id="live-place-status" class="live-place-status" aria-live="polite">Choose a destination city to see live Google suggestions.</p>
+                        <p class="live-place-budget-note"><i class="fa-solid fa-circle-info"></i> Free community map data may not include ratings, prices, hours, or contact details for every place. TripMate's saved data continues to provide budget estimates.</p>
+                        <p id="live-place-status" class="live-place-status" aria-live="polite">Choose a destination city to see free place suggestions.</p>
                         <div id="live-place-results" class="live-place-results" aria-live="polite"></div>
-                        <button type="button" id="live-place-load-more" class="btn-text live-place-load-more hidden">Show more places</button>
-                        <p class="live-place-attribution">Place details provided by <strong translate="no">Google Maps</strong></p>
+                        <p class="live-place-attribution">Place data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer"><strong translate="no">OpenStreetMap contributors</strong></a> (ODbL)</p>
                     </section>
 
                     <!-- MODE OF TRANSPORT SELECTOR -->

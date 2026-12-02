@@ -1600,24 +1600,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const livePlaceSearchBtn = document.getElementById('live-place-search-btn');
     const livePlaceCategoryButtons = [...document.querySelectorAll('[data-live-place-category]')];
-    const livePlacePriceMin = document.getElementById('live-place-price-min');
-    const livePlacePriceMax = document.getElementById('live-place-price-max');
-    const livePlaceMinRating = document.getElementById('live-place-min-rating');
     const livePlaceStatus = document.getElementById('live-place-status');
     const livePlaceResultsEl = document.getElementById('live-place-results');
     const livePlaceCityLabel = document.getElementById('live-place-city-label');
-    const livePlaceLoadMore = document.getElementById('live-place-load-more');
-    const GOOGLE_PRICE_LEVEL_VALUE = {
-        PRICE_LEVEL_FREE: 0,
-        PRICE_LEVEL_INEXPENSIVE: 1,
-        PRICE_LEVEL_MODERATE: 2,
-        PRICE_LEVEL_EXPENSIVE: 3,
-        PRICE_LEVEL_VERY_EXPENSIVE: 4
-    };
-    const GOOGLE_PRICE_LEVEL_LABEL = ['Free', '₹ Budget', '₹₹ Moderate', '₹₹₹ High', '₹₹₹₹ Premium'];
     let livePlaceCategory = 'sightseeing';
     let livePlaceItems = [];
-    let livePlaceNextPageToken = '';
     let livePlaceRequestVersion = 0;
 
     function setLivePlaceStatus(message, isError = false) {
@@ -1638,37 +1625,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function renderLivePlaceResults() {
         if (!livePlaceResultsEl) return;
-        const minValue = livePlacePriceMin?.value ?? '';
-        const maxValue = livePlacePriceMax?.value ?? '';
-        const minPrice = minValue === '' ? null : Number(minValue);
-        const maxPrice = maxValue === '' ? null : Number(maxValue);
-        const minRating = Number(livePlaceMinRating?.value || 0);
-
-        if (minPrice !== null && maxPrice !== null && minPrice > maxPrice) {
-            livePlaceResultsEl.innerHTML = '';
-            livePlaceLoadMore?.classList.add('hidden');
-            setLivePlaceStatus('The minimum price level must be below the maximum.', true);
-            return;
-        }
-
-        const filtered = livePlaceItems.filter(place => {
-            const price = GOOGLE_PRICE_LEVEL_VALUE[place.priceLevel];
-            if ((minPrice !== null || maxPrice !== null) && price === undefined) return false;
-            if (minPrice !== null && price < minPrice) return false;
-            if (maxPrice !== null && price > maxPrice) return false;
-            if (minRating > 0 && (place.rating === null || Number(place.rating) < minRating)) return false;
-            return true;
-        });
-
-        livePlaceResultsEl.innerHTML = filtered.map(place => {
+        livePlaceResultsEl.innerHTML = livePlaceItems.map(place => {
             const name = escapeTripHTML(place.name || 'Place');
             const address = escapeTripHTML(place.address || 'Address not listed');
             const type = escapeTripHTML(place.category || 'Place');
-            const rating = place.rating !== null && place.rating !== undefined && Number.isFinite(Number(place.rating))
-                ? `<span class="live-place-rating"><i class="fa-solid fa-star"></i> ${Number(place.rating).toFixed(1)} / 5</span>`
-                : '<span class="live-place-rating">No rating listed</span>';
-            const priceValue = GOOGLE_PRICE_LEVEL_VALUE[place.priceLevel];
-            const priceLabel = priceValue === undefined ? 'Price not listed' : GOOGLE_PRICE_LEVEL_LABEL[priceValue];
             const currentHours = place.currentHours || {};
             const regularHours = place.regularHours || {};
             const hours = regularHours.weekdayDescriptions?.length
@@ -1696,54 +1656,49 @@ document.addEventListener('DOMContentLoaded', () => {
                 : '';
             const mapsUrl = safeLivePlaceUrl(place.mapsUrl);
             const mapsLink = mapsUrl
-                ? `<a href="${escapeTripHTML(mapsUrl)}" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-map-location-dot"></i> Google Maps</a>`
+                ? `<a href="${escapeTripHTML(mapsUrl)}" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-map-location-dot"></i> OpenStreetMap</a>`
                 : '';
 
             return `
                 <article class="live-place-card">
                     <span class="live-place-category-label">${type}</span>
                     <h4>${name}</h4>
-                    <div class="live-place-card-meta">${rating}<span class="live-place-price">${escapeTripHTML(priceLabel)}</span>${openState}</div>
+                    ${openState ? `<div class="live-place-card-meta">${openState}</div>` : ''}
                     <p><i class="fa-solid fa-location-dot"></i> ${address}</p>
                     ${hoursSummary}
                     ${hoursDetails}
-                    ${phoneLink ? `<p><i class="fa-solid fa-phone"></i> ${phoneLink}</p>` : '<p><i class="fa-solid fa-phone"></i> Contact details not listed</p>'}
+                    ${phoneLink ? `<p><i class="fa-solid fa-phone"></i> ${phoneLink}</p>` : ''}
                     <div class="live-place-actions">${websiteLink}${mapsLink}</div>
                 </article>`;
         }).join('');
 
-        if (livePlaceItems.length && !filtered.length) {
-            setLivePlaceStatus('No places match these filters. Widen the price range or lower the rating.');
-        } else if (filtered.length) {
-            setLivePlaceStatus(`Showing ${filtered.length} of ${livePlaceItems.length} Google suggestions. Use the filters to narrow the list.`);
+        if (livePlaceItems.length) {
+            setLivePlaceStatus(`Showing ${livePlaceItems.length} OpenStreetMap suggestions. Hours and contact details appear when local contributors have added them.`);
         } else if (livePlaceItems.length === 0 && livePlaceStatus?.dataset.searchComplete === 'true') {
             setLivePlaceStatus('No suggestions were found for this category. Try another category or nearby city.');
         }
-
-        livePlaceLoadMore?.classList.toggle('hidden', !livePlaceNextPageToken);
     }
 
-    async function searchLivePlaces({ append = false } = {}) {
+    async function searchLivePlaces() {
         const city = destCitySelect?.value || '';
         const state = destStateSelect?.value || '';
         if (!city || !state) {
-            setLivePlaceStatus('Choose a destination city to see live Google suggestions.');
+            setLivePlaceStatus('Choose a destination city to see free place suggestions.');
+            return;
+        }
+        const coords = findCityCoords(state, city);
+        if (!coords || !Number.isFinite(Number(coords.lat)) || !Number.isFinite(Number(coords.lon))) {
+            setLivePlaceStatus('Map coordinates are not available for this city yet.', true);
             return;
         }
 
-        if (!append) {
-            livePlaceItems = [];
-            livePlaceNextPageToken = '';
-            if (livePlaceResultsEl) livePlaceResultsEl.innerHTML = '';
-            livePlaceLoadMore?.classList.add('hidden');
-            if (livePlaceStatus) delete livePlaceStatus.dataset.searchComplete;
-        }
+        livePlaceItems = [];
+        if (livePlaceResultsEl) livePlaceResultsEl.innerHTML = '';
+        if (livePlaceStatus) delete livePlaceStatus.dataset.searchComplete;
 
         const requestVersion = ++livePlaceRequestVersion;
-        const pageToken = append ? livePlaceNextPageToken : '';
-        setLivePlaceStatus(`Searching Google Maps for ${livePlaceCategory} in ${city}...`);
+        setLivePlaceStatus(`Searching free map data for ${livePlaceCategory} in ${city}...`);
         if (livePlaceSearchBtn) livePlaceSearchBtn.disabled = true;
-        if (livePlaceLoadMore) livePlaceLoadMore.disabled = true;
 
         try {
             const response = await fetch('/api/places/search', {
@@ -1751,7 +1706,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 credentials: 'same-origin',
                 cache: 'no-store',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ city, state, category: livePlaceCategory, pageToken })
+                body: JSON.stringify({ city, state, category: livePlaceCategory, lat: coords.lat, lon: coords.lon })
             });
             const data = await response.json().catch(() => ({}));
             if (requestVersion !== livePlaceRequestVersion) return;
@@ -1761,24 +1716,16 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
 
-            const incoming = Array.isArray(data.places) ? data.places : [];
-            if (append) {
-                const existingIds = new Set(livePlaceItems.map(place => place.id));
-                livePlaceItems.push(...incoming.filter(place => !place.id || !existingIds.has(place.id)));
-            } else {
-                livePlaceItems = incoming;
-            }
-            livePlaceNextPageToken = typeof data.nextPageToken === 'string' ? data.nextPageToken : '';
+            livePlaceItems = Array.isArray(data.places) ? data.places : [];
             if (livePlaceStatus) livePlaceStatus.dataset.searchComplete = 'true';
             renderLivePlaceResults();
         } catch {
             if (requestVersion === livePlaceRequestVersion) {
-                setLivePlaceStatus('Could not reach Google Places. Check your connection and try again.', true);
+                setLivePlaceStatus('Could not reach the free place search. Check your connection and try again.', true);
             }
         } finally {
             if (requestVersion === livePlaceRequestVersion) {
                 if (livePlaceSearchBtn) livePlaceSearchBtn.disabled = false;
-                if (livePlaceLoadMore) livePlaceLoadMore.disabled = false;
             }
         }
     }
@@ -1791,10 +1738,8 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!city || !state) {
             livePlaceRequestVersion += 1;
             livePlaceItems = [];
-            livePlaceNextPageToken = '';
             if (livePlaceResultsEl) livePlaceResultsEl.innerHTML = '';
-            livePlaceLoadMore?.classList.add('hidden');
-            setLivePlaceStatus('Choose a destination city to see live Google suggestions.');
+            setLivePlaceStatus('Choose a destination city to see free place suggestions.');
             return;
         }
         searchLivePlaces();
@@ -1812,21 +1757,13 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
     livePlaceSearchBtn?.addEventListener('click', () => searchLivePlaces());
-    livePlaceLoadMore?.addEventListener('click', () => {
-        if (livePlaceNextPageToken) searchLivePlaces({ append: true });
-    });
-    [livePlacePriceMin, livePlacePriceMax, livePlaceMinRating].forEach(control => {
-        control?.addEventListener('change', renderLivePlaceResults);
-    });
     destStateSelect?.addEventListener('change', () => {
         livePlaceRequestVersion += 1;
         livePlaceItems = [];
-        livePlaceNextPageToken = '';
         if (livePlaceCityLabel) livePlaceCityLabel.textContent = 'your destination';
         if (livePlaceResultsEl) livePlaceResultsEl.innerHTML = '';
-        livePlaceLoadMore?.classList.add('hidden');
         if (livePlaceSearchBtn) livePlaceSearchBtn.disabled = true;
-        setLivePlaceStatus('Choose a destination city to see live Google suggestions.');
+        setLivePlaceStatus('Choose a destination city to see free place suggestions.');
     });
     destCitySelect?.addEventListener('change', updateLivePlaceDestination);
 

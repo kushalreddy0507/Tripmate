@@ -33,17 +33,11 @@ For local development, copy `.env.example` to `.env.local`, fill in the same val
 
 Passwords are hashed on the server and browser sessions use an HTTP-only cookie. The current version verifies the password only; email and phone ownership checks, password reset, and real email/SMS one-time codes require a configured delivery provider and are not enabled yet.
 
-## 🗺️ Google Places discovery
+## 🗺️ Free place discovery
 
-The trip planner keeps using TripMate's bundled dataset for its budget estimates and adds live Google Places suggestions when a signed-in user selects a destination city. Suggestions can be filtered by Google price level and minimum rating, and can show address, opening hours, phone, website, and a Google Maps link. Google price levels are approximate comparisons, not exact rupee costs or hotel availability.
+The trip planner keeps TripMate's bundled places and budget estimates, and adds live suggestions from OpenStreetMap for sightseeing, accommodation, and nightlife in a selected Indian city. Where map contributors have provided them, results include an address, opening hours, phone number, and website. Live results do not provide consistent star ratings, prices, or availability, so budget planning continues to use TripMate's saved estimates.
 
-To enable live suggestions:
-
-1. In Google Cloud, enable **Places API (New)** and create an API key restricted to the Places API.
-2. In Vercel, open **Project Settings → Environment Variables** and set `GOOGLE_MAPS_API_KEY` for Production (and Preview if needed).
-3. Redeploy the project.
-
-Google Maps Platform billing is required. Place results are requested when users search and are not stored in TripMate's database. Keep the key server-side; do not add it to frontend JavaScript or commit it.
+This integration uses the public Overpass map-data service and needs no Google API key or new billing account. It uses the existing Upstash Redis connection for authentication, per-user rate limits, and a six-hour result cache. Requests are capped to protect the shared public service. Community data can be incomplete, and the public service can be temporarily busy. OpenStreetMap data is provided under the [Open Database License](https://www.openstreetmap.org/copyright); the page displays the required contributor attribution.
 
 ---
 

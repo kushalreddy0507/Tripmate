@@ -2,28 +2,52 @@
 
 const store = require('./auth-store');
 
-const MAX_RESULTS = 20;
-const GOOGLE_FIELD_MASK = [
-    'places.id',
-    'places.displayName',
-    'places.formattedAddress',
-    'places.googleMapsUri',
-    'places.primaryTypeDisplayName',
-    'places.types',
-    'places.rating',
-    'places.priceLevel',
-    'places.currentOpeningHours',
-    'places.regularOpeningHours',
-    'places.nationalPhoneNumber',
-    'places.internationalPhoneNumber',
-    'places.websiteUri',
-    'nextPageToken'
-].join(',');
+const MAX_RESULTS = 60;
+const SEARCH_RADIUS_METERS = 12000;
+const GLOBAL_DAILY_LIMIT = 60;
+const USER_WINDOW_SECONDS = 900;
+const USER_WINDOW_LIMIT = 10;
+const CACHE_TTL_SECONDS = 21600;
+const OVERPASS_URL = process.env.OVERPASS_API_URL || 'https://overpass-api.de/api/interpreter';
 
-const CATEGORY_QUERY = {
-    sightseeing: city => `best tourist attractions, historic sites, museums and places to visit in ${city}`,
-    accommodation: city => `hotels, hostels, guest houses and resorts in ${city}`,
-    nightlife: city => `nightclubs, bars, pubs and live music venues in ${city}`
+const CATEGORY_SELECTORS = {
+    sightseeing: [
+        '["tourism"~"^(attraction|museum|gallery|viewpoint|zoo|theme_park|aquarium|artwork)$"]',
+        '["historic"]',
+        '["leisure"~"^(park|garden)$"]'
+    ],
+    accommodation: [
+        '["tourism"~"^(hotel|hostel|guest_house|motel|apartment|chalet|camp_site|caravan_site)$"]'
+    ],
+    nightlife: [
+        '["amenity"~"^(bar|pub|nightclub|biergarten|music_venue)$"]'
+    ]
+};
+
+const CATEGORY_LABELS = {
+    attraction: 'Tourist attraction',
+    museum: 'Museum',
+    gallery: 'Gallery',
+    viewpoint: 'Viewpoint',
+    zoo: 'Zoo',
+    theme_park: 'Theme park',
+    aquarium: 'Aquarium',
+    artwork: 'Artwork',
+    park: 'Park',
+    garden: 'Garden',
+    hotel: 'Hotel',
+    hostel: 'Hostel',
+    guest_house: 'Guest house',
+    motel: 'Motel',
+    apartment: 'Apartment stay',
+    chalet: 'Chalet',
+    camp_site: 'Camp site',
+    caravan_site: 'Caravan site',
+    bar: 'Bar',
+    pub: 'Pub',
+    nightclub: 'Nightclub',
+    biergarten: 'Beer garden',
+    music_venue: 'Live music venue'
 };
 
 function reply(res, status, body) {
@@ -31,7 +55,7 @@ function reply(res, status, body) {
 }
 
 function cleanText(value, maxLength = 500) {
-    return typeof value === 'string' ? value.trim().slice(0, maxLength) : '';
+    return typeof value === 'string' ? value.replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, maxLength) : '';
 }
 
 function safeHttpsUrl(value) {
@@ -44,53 +68,89 @@ function safeHttpsUrl(value) {
     }
 }
 
-function cleanHours(value) {
-    if (!value || typeof value !== 'object') return null;
-    return {
-        openNow: typeof value.openNow === 'boolean' ? value.openNow : null,
-        weekdayDescriptions: Array.isArray(value.weekdayDescriptions)
-            ? value.weekdayDescriptions.filter(line => typeof line === 'string').slice(0, 7).map(line => line.slice(0, 160))
-            : []
-    };
-}
-
-function cleanPlace(place) {
-    if (!place || typeof place !== 'object') return null;
-    const rating = typeof place.rating === 'number' ? place.rating : Number.NaN;
-    const priceLevels = new Set([
-        'PRICE_LEVEL_FREE',
-        'PRICE_LEVEL_INEXPENSIVE',
-        'PRICE_LEVEL_MODERATE',
-        'PRICE_LEVEL_EXPENSIVE',
-        'PRICE_LEVEL_VERY_EXPENSIVE'
-    ]);
-    const level = priceLevels.has(place.priceLevel) ? place.priceLevel : '';
-
-    return {
-        id: cleanText(place.id, 200),
-        name: cleanText(place.displayName?.text, 200) || 'Unnamed place',
-        address: cleanText(place.formattedAddress, 400),
-        category: cleanText(place.primaryTypeDisplayName?.text, 100),
-        types: Array.isArray(place.types) ? place.types.filter(type => typeof type === 'string').slice(0, 20) : [],
-        rating: Number.isFinite(rating) && rating >= 0 && rating <= 5 ? rating : null,
-        priceLevel: level,
-        currentHours: cleanHours(place.currentOpeningHours),
-        regularHours: cleanHours(place.regularOpeningHours),
-        phone: cleanText(place.nationalPhoneNumber || place.internationalPhoneNumber, 80),
-        website: safeHttpsUrl(place.websiteUri),
-        mapsUrl: safeHttpsUrl(place.googleMapsUri)
-    };
-}
-
 function inputText(value, field) {
     if (typeof value !== 'string') {
         throw new store.AuthError(400, 'INVALID_SEARCH', `Choose a destination ${field}.`);
     }
-    const clean = value.trim();
-    if (!clean || clean.length > 100 || /[\u0000-\u001f]/.test(clean)) {
+    const clean = cleanText(value, 100);
+    if (!clean) {
         throw new store.AuthError(400, 'INVALID_SEARCH', `Choose a valid destination ${field}.`);
     }
     return clean;
+}
+
+function coordinatesOf(input) {
+    const lat = Number(input.lat);
+    const lon = Number(input.lon);
+    if (!Number.isFinite(lat) || !Number.isFinite(lon) || lat < 6 || lat > 38 || lon < 68 || lon > 98) {
+        throw new store.AuthError(400, 'INVALID_LOCATION', 'Choose a destination with a valid India map location.');
+    }
+    return { lat, lon };
+}
+
+function queryFor(category, lat, lon) {
+    const selectors = CATEGORY_SELECTORS[category]
+        .map(selector => `  nwr(around:${SEARCH_RADIUS_METERS},${lat},${lon})${selector};`)
+        .join('\n');
+    return `[out:json][timeout:8];\n(\n${selectors}\n);\nout center tags ${MAX_RESULTS};`;
+}
+
+function labelFor(tags) {
+    const value = tags.tourism || tags.amenity || tags.historic || tags.leisure || 'place';
+    return CATEGORY_LABELS[value] || value.split('_').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
+}
+
+function addressFor(tags, city, state) {
+    const street = [tags['addr:housenumber'], tags['addr:street']].filter(Boolean).join(' ');
+    const parts = [
+        street,
+        tags['addr:suburb'] || tags['addr:neighbourhood'],
+        tags['addr:city'] || tags['addr:town'] || city,
+        tags['addr:state'] || state,
+        tags['addr:postcode']
+    ].map(value => cleanText(value, 100)).filter(Boolean);
+    return [...new Set(parts)].join(', ') || `${city}, ${state}, India`;
+}
+
+function cleanElement(element, city, state) {
+    if (!element || typeof element !== 'object' || !['node', 'way', 'relation'].includes(element.type)) return null;
+    const tags = element.tags && typeof element.tags === 'object' ? element.tags : {};
+    const name = cleanText(tags['name:en'] || tags.name || tags.brand || '', 200);
+    const id = Number(element.id);
+    if (!name || !Number.isSafeInteger(id) || id <= 0) return null;
+
+    const lat = Number(element.lat ?? element.center?.lat);
+    const lon = Number(element.lon ?? element.center?.lon);
+    const locationUrl = `https://www.openstreetmap.org/${element.type}/${id}`;
+    const openingHours = cleanText(tags.opening_hours || tags['service_times'] || '', 240);
+    const phone = cleanText(tags['contact:phone'] || tags.phone || '', 80);
+    const website = safeHttpsUrl(tags['contact:website'] || tags.website || tags.url || '');
+    const weekdayDescriptions = openingHours ? [`Listed hours: ${openingHours}`] : [];
+
+    return {
+        id: `osm-${element.type}-${id}`,
+        name,
+        address: addressFor(tags, city, state),
+        category: labelFor(tags),
+        rating: null,
+        priceLevel: '',
+        currentHours: null,
+        regularHours: weekdayDescriptions.length ? { weekdayDescriptions } : null,
+        phone,
+        website,
+        mapsUrl: locationUrl,
+        lat: Number.isFinite(lat) ? lat : null,
+        lon: Number.isFinite(lon) ? lon : null
+    };
+}
+
+function distanceKm(aLat, aLon, bLat, bLon) {
+    const toRadians = value => value * Math.PI / 180;
+    const dLat = toRadians(bLat - aLat);
+    const dLon = toRadians(bLon - aLon);
+    const h = Math.sin(dLat / 2) ** 2
+        + Math.cos(toRadians(aLat)) * Math.cos(toRadians(bLat)) * Math.sin(dLon / 2) ** 2;
+    return 6371 * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
 }
 
 async function search(req, res) {
@@ -113,70 +173,84 @@ async function search(req, res) {
         const city = inputText(input.city, 'city');
         const state = inputText(input.state, 'state');
         const category = input.category;
-        if (!Object.hasOwn(CATEGORY_QUERY, category)) {
+        if (!Object.hasOwn(CATEGORY_SELECTORS, category)) {
             throw new store.AuthError(400, 'INVALID_CATEGORY', 'Choose sightseeing, accommodation, or nightlife.');
         }
-
-        const apiKey = process.env.GOOGLE_MAPS_API_KEY;
-        if (!apiKey) {
-            throw new store.AuthError(503, 'PLACES_NOT_CONFIGURED', 'Live Google suggestions are not set up yet. TripMate’s saved place data remains available to the trip planner.');
-        }
+        const { lat, lon } = coordinatesOf(input);
 
         const clientId = `${store.getClientIp(req)}|${session.user.id}`;
-        const searchCount = await store.incrementWithExpiry(store.rateLimitKey('places-search', clientId), 900);
-        if (searchCount > 30) {
-            throw new store.AuthError(429, 'PLACES_RATE_LIMITED', 'You have made several place searches. Please wait a few minutes and try again.');
+        const userCount = await store.incrementWithExpiry(store.rateLimitKey('osm-places-user', clientId), USER_WINDOW_SECONDS);
+        if (userCount > USER_WINDOW_LIMIT) {
+            throw new store.AuthError(429, 'PLACES_RATE_LIMITED', 'Please wait a few minutes before searching for more places.');
         }
 
-        const pageToken = input.pageToken == null ? '' : String(input.pageToken).trim();
-        if (pageToken.length > 1024 || /[\u0000-\u001f]/.test(pageToken)) {
-            throw new store.AuthError(400, 'INVALID_PAGE_TOKEN', 'Refresh the place search and try again.');
+        const cacheKey = store.rateLimitKey('osm-places-cache', `${lat.toFixed(2)}|${lon.toFixed(2)}|${category}`);
+        const cached = await store.redis(['GET', cacheKey]);
+        if (typeof cached === 'string') {
+            try {
+                const body = JSON.parse(cached);
+                reply(res, 200, body);
+                return;
+            } catch {
+                // Ignore stale or malformed cache values and refresh from OpenStreetMap.
+            }
         }
 
-        const response = await fetch('https://places.googleapis.com/v1/places:searchText', {
+        const dailyCount = await store.incrementWithExpiry(store.rateLimitKey('osm-places-global-daily', 'tripmate'), 86400);
+        if (dailyCount > GLOBAL_DAILY_LIMIT) {
+            throw new store.AuthError(429, 'PLACES_DAILY_LIMIT', 'TripMate has reached its free community search limit for now. Please try again later.');
+        }
+
+        const response = await fetch(OVERPASS_URL, {
             method: 'POST',
             headers: {
-                'Content-Type': 'application/json',
-                'X-Goog-Api-Key': apiKey,
-                'X-Goog-FieldMask': GOOGLE_FIELD_MASK
+                'Content-Type': 'text/plain; charset=utf-8',
+                'Accept': 'application/json',
+                'User-Agent': 'TripMate/1.0 (+https://tripmate-gamma-seven.vercel.app)'
             },
-            body: JSON.stringify({
-                textQuery: `${CATEGORY_QUERY[category](city)}, ${state}, India`,
-                languageCode: 'en',
-                regionCode: 'IN',
-                pageSize: MAX_RESULTS,
-                ...(pageToken ? { pageToken } : {})
-            }),
-            signal: AbortSignal.timeout(10000)
+            body: queryFor(category, lat, lon),
+            signal: AbortSignal.timeout(9000)
         });
 
         if (!response.ok) {
             if (response.status === 429) {
-                throw new store.AuthError(429, 'GOOGLE_PLACES_QUOTA', 'Google Places search is temporarily rate-limited. Please try again later.');
+                throw new store.AuthError(503, 'OPENSTREETMAP_BUSY', 'OpenStreetMap’s free search service is busy. Please try again later; TripMate’s saved places remain available.');
             }
-            console.warn(`Google Places search returned HTTP ${response.status}.`);
-            throw new store.AuthError(502, 'GOOGLE_PLACES_UNAVAILABLE', 'Live suggestions are temporarily unavailable. Check that Places API (New) and billing are enabled for the Google key.');
+            console.warn(`OpenStreetMap search returned HTTP ${response.status}.`);
+            throw new store.AuthError(502, 'OPENSTREETMAP_UNAVAILABLE', 'Free place suggestions are temporarily unavailable. Please try again later.');
         }
 
         const data = await response.json();
-        const places = Array.isArray(data.places) ? data.places.map(cleanPlace).filter(Boolean) : [];
-        reply(res, 200, {
-            category,
-            places,
-            nextPageToken: cleanText(data.nextPageToken, 1024)
-        });
+        const elements = Array.isArray(data.elements) ? data.elements : [];
+        const unique = new Map();
+        for (const element of elements) {
+            const place = cleanElement(element, city, state);
+            if (place) unique.set(place.id, place);
+        }
+        const places = [...unique.values()]
+            .sort((a, b) => {
+                if (Number.isFinite(a.lat) && Number.isFinite(a.lon) && Number.isFinite(b.lat) && Number.isFinite(b.lon)) {
+                    return distanceKm(lat, lon, a.lat, a.lon) - distanceKm(lat, lon, b.lat, b.lon);
+                }
+                return a.name.localeCompare(b.name);
+            })
+            .slice(0, MAX_RESULTS);
+
+        const body = { category, provider: 'openstreetmap', places, nextPageToken: '' };
+        await store.redis(['SET', cacheKey, JSON.stringify(body), 'EX', CACHE_TTL_SECONDS]);
+        reply(res, 200, body);
     } catch (error) {
         if (error instanceof store.AuthError) {
             reply(res, error.status, { error: error.code, message: error.message });
             return;
         }
         const status = error?.name === 'TimeoutError' || error?.name === 'AbortError' ? 504 : 502;
-        console.error('TripMate live place search failed.');
+        console.error('TripMate OpenStreetMap place search failed.');
         reply(res, status, {
-            error: status === 504 ? 'GOOGLE_PLACES_TIMEOUT' : 'GOOGLE_PLACES_UNAVAILABLE',
+            error: status === 504 ? 'OPENSTREETMAP_TIMEOUT' : 'OPENSTREETMAP_UNAVAILABLE',
             message: status === 504
-                ? 'Live suggestions took too long to load. Please try again.'
-                : 'Live suggestions are temporarily unavailable. Please try again.'
+                ? 'The free place search took too long. Please try again later.'
+                : 'Free place suggestions are temporarily unavailable. Please try again later.'
         });
     }
 }

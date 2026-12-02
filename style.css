@@ -1684,7 +1684,7 @@ img {
     margin-right: 0.35rem;
 }
 
-/* Live Google Places discovery inside the trip planner */
+/* Free OpenStreetMap place discovery inside the trip planner */
 .live-place-discovery {
     margin: 0 0 1.5rem;
     padding: 1.35rem;
@@ -1695,8 +1695,7 @@ img {
 
 .live-place-heading,
 .live-place-controls,
-.live-place-category-tabs,
-.live-place-price-range {
+.live-place-category-tabs {
     display: flex;
     align-items: center;
 }
@@ -1776,44 +1775,6 @@ img {
     margin-right: 0.3rem;
 }
 
-.live-place-filters {
-    display: flex;
-    align-items: flex-end;
-    gap: 0.5rem;
-    flex-wrap: wrap;
-}
-
-.live-place-filters label {
-    display: flex;
-    flex-direction: column;
-    gap: 0.35rem;
-    color: var(--text-main);
-    font-size: 0.76rem;
-    font-weight: 700;
-}
-
-.live-place-filters select {
-    min-height: 38px;
-    max-width: 145px;
-    padding: 0.45rem 0.55rem;
-    border: 1px solid var(--border-color);
-    border-radius: 8px;
-    background: var(--bg-card);
-    color: var(--text-main);
-    font: inherit;
-    font-size: 0.8rem;
-}
-
-.live-place-price-range {
-    gap: 0.35rem;
-    color: var(--text-muted);
-    font-size: 0.8rem;
-}
-
-.live-place-price-range select {
-    width: 112px;
-}
-
 .live-place-budget-note {
     margin-top: 0.8rem;
     font-size: 0.76rem;
@@ -1861,8 +1822,6 @@ img {
 }
 
 .live-place-category-label,
-.live-place-rating,
-.live-place-price,
 .live-place-open-state {
     display: inline-flex;
     align-items: center;
@@ -1870,10 +1829,6 @@ img {
     width: fit-content;
     color: var(--text-muted);
     font-size: 0.78rem;
-}
-
-.live-place-rating i {
-    color: #eab308;
 }
 
 .live-place-card-meta {
@@ -1943,11 +1898,6 @@ img {
     text-decoration: underline;
 }
 
-.live-place-load-more {
-    display: block;
-    margin: 0.9rem auto 0;
-}
-
 .live-place-attribution {
     margin-top: 0.9rem;
     text-align: right;
@@ -1972,9 +1922,6 @@ img {
         align-self: flex-start;
     }
 
-    .live-place-filters {
-        width: 100%;
-    }
 }
 
 .trip-inclusion-help {
