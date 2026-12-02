@@ -6,7 +6,6 @@
 
 // --- CONSTANTS & LIMITS ---
 const TM_USER_KEY         = 'tm_user';
-const TM_SESSION_DURATION_MS = 30 * 60 * 1000;
 const TM_HERO_WALLPAPER_KEY = 'tm_hero_wallpaper_index';
 
 const HERO_WALLPAPERS = [
@@ -110,6 +109,13 @@ function checkSessionExpiry() {
 }
 
 async function restoreAuthSession() {
+    const submitButtons = [
+        document.getElementById('login-proceed-btn'),
+        document.getElementById('signup-proceed-btn'),
+        document.getElementById('signup-complete-btn')
+    ].filter(Boolean);
+    submitButtons.forEach(button => { button.disabled = true; });
+
     try {
         const data = await authRequest('/api/auth/me');
         setAuthenticatedUser(data.user, data.expiresAt);
@@ -120,15 +126,15 @@ async function restoreAuthSession() {
             closeAuthModal();
             return;
         }
+        updateNavAuth();
+        if (authModal()?.classList.contains('hidden')) openAuthModal('login');
     } catch (error) {
         updateNavAuth();
-        openAuthModal('login');
+        if (authModal()?.classList.contains('hidden')) openAuthModal('login');
         if (error.status === 503) showError('login-creds-error', error.message);
-        return;
+    } finally {
+        submitButtons.forEach(button => { button.disabled = false; });
     }
-
-    updateNavAuth();
-    openAuthModal('login');
 }
 
 // --- TIME-BASED GREETING & SAFE FORMATTING ---
@@ -604,6 +610,7 @@ async function handleLoginProceed() {
         if (submitButton) submitButton.disabled = false;
     }
 }
+// =============================================================================
 // --- STATE & CITY DATASET INTEGRATION (INDIAN_LOCATIONS) ---
 // =============================================================================
 function getLocationsDB() {
@@ -904,6 +911,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // 11. Restore the secure server session and require login when there is none
     updateNavAuth();
+    openAuthModal('login');
     restoreAuthSession();
 
     // Keep time-based greeting & clock live while page stays open

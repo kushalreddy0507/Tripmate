@@ -115,7 +115,10 @@ async function login(req, res) {
         }
 
         const ip = store.getClientIp(req);
-        const attemptKey = store.rateLimitKey('login', `${ip}|${identifier.toLowerCase()}`);
+        const normalizedIdentifier = identifier.includes('@')
+            ? store.normalizeEmail(identifier)
+            : store.normalizePhone(identifier);
+        const attemptKey = store.rateLimitKey('login', `${ip}|${normalizedIdentifier}`);
         const attempts = await store.incrementWithExpiry(attemptKey, 900);
         if (attempts > 10) {
             throw new store.AuthError(429, 'TOO_MANY_ATTEMPTS', 'Too many sign-in attempts. Please wait 15 minutes and try again.');
