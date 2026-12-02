@@ -763,8 +763,20 @@ document.addEventListener('DOMContentLoaded', () => {
     const liveDuration = document.getElementById('live-duration');
     const liveTransportCost = document.getElementById('live-transport-cost');
     const durationDetail = document.getElementById('duration-detail');
+    const costDetail = document.getElementById('cost-detail');
 
     let currentCalculatedCost = 0;
+
+    function getTransportUnitCount(travellerCount, mode = hiddenTransport?.value || 'car') {
+        if (mode === 'bus' || mode === 'train' || mode === 'flight') return travellerCount;
+        const capacity = mode === 'bike' ? 2 : mode === 'cab' ? 4 : 5;
+        return Math.max(1, Math.ceil(travellerCount / capacity));
+    }
+
+    function getRoundTripTransportCost(travellerCount) {
+        const mode = hiddenTransport ? hiddenTransport.value : 'car';
+        return Math.round(currentCalculatedCost * getTransportUnitCount(travellerCount, mode) * 2);
+    }
 
     // Populate State Dropdowns
     function populateStateDropdowns() {
@@ -843,6 +855,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const modeIcons = {
                     car: '🚗 Car (Own Vehicle)',
                     bike: '🏍️ Bike (Own Vehicle)',
+                    cab: '🚕 Rented Cab',
                     bus: '🚌 Intercity Bus',
                     train: '🚆 Express Train',
                     flight: '✈️ Air Flight'
@@ -914,11 +927,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // If same city
         if (startCity.toLowerCase() === destCity.toLowerCase()) {
+            const localEstimate = mode === 'cab' ? 400 : 150;
             if (liveDistance) liveDistance.textContent = '0 km';
             if (liveDuration) liveDuration.textContent = 'Local Trip (< 30 mins)';
-            if (liveTransportCost) liveTransportCost.textContent = '₹150';
+            if (liveTransportCost) liveTransportCost.textContent = `₹${localEstimate.toLocaleString('en-IN')}`;
             if (durationDetail) durationDetail.textContent = 'Within same city / district';
-            currentCalculatedCost = 150;
+            if (costDetail) costDetail.textContent = mode === 'cab' ? 'Estimated one-way local cab fare' : 'Estimated one-way local travel cost';
+            currentCalculatedCost = localEstimate;
             return;
         }
 
@@ -927,6 +942,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (!startCoords || !destCoords) {
             if (liveDistance) liveDistance.textContent = 'Coords N/A';
+            if (liveDuration) liveDuration.textContent = 'Unavailable';
+            if (liveTransportCost) liveTransportCost.textContent = '₹0';
+            if (durationDetail) durationDetail.textContent = 'Route coordinates are unavailable';
+            currentCalculatedCost = 0;
             return;
         }
 
@@ -947,6 +966,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const toll = Math.floor(roadKm / 300) * 350;
             estimatedCost = Math.round(fuel + toll);
             detailText = `Avg ~65 km/h highway speed incl. fuel/tolls`;
+            if (costDetail) costDetail.textContent = 'One-way fuel and toll estimate';
             if (liveDistance) liveDistance.textContent = `${roadKm} km (Road)`;
         } else if (mode === 'bike') {
             // Avg speed 50 km/h + rest break every 150 km
@@ -955,6 +975,13 @@ document.addEventListener('DOMContentLoaded', () => {
             // Fuel estimate: ~38 km/L (~₹2.8/km)
             estimatedCost = Math.round(roadKm * 2.8);
             detailText = `Scenic motorcycle ride, ~50 km/h avg pace`;
+            if (costDetail) costDetail.textContent = 'One-way fuel estimate';
+            if (liveDistance) liveDistance.textContent = `${roadKm} km (Road)`;
+        } else if (mode === 'cab') {
+            durationHours = (roadKm / 45) + 0.5;
+            estimatedCost = Math.round(Math.max(350, roadKm * 19));
+            detailText = 'Estimated rented cab route time';
+            if (costDetail) costDetail.textContent = 'One-way cab fare estimate; group size may need more than one cab';
             if (liveDistance) liveDistance.textContent = `${roadKm} km (Road)`;
         } else if (mode === 'bus') {
             // Intercity bus ~48 km/h + 1 hr bus station/boarding buffer
@@ -962,6 +989,7 @@ document.addEventListener('DOMContentLoaded', () => {
             // Bus ticket ~₹1.7 per km (AC Sleeper / Semi-sleeper)
             estimatedCost = Math.round(Math.max(250, roadKm * 1.75));
             detailText = `Intercity AC bus fare & depot transit`;
+            if (costDetail) costDetail.textContent = 'One-way fare per traveller';
             if (liveDistance) liveDistance.textContent = `${roadKm} km (Highway)`;
         } else if (mode === 'train') {
             // Express / Vande Bharat ~75 km/h + 45 min station buffer
@@ -969,6 +997,7 @@ document.addEventListener('DOMContentLoaded', () => {
             // Train fare ~₹1.35 per km (3AC / Chair Car avg)
             estimatedCost = Math.round(Math.max(180, roadKm * 1.35));
             detailText = `Indian Railways Express/Superfast route`;
+            if (costDetail) costDetail.textContent = 'One-way fare per traveller';
             if (liveDistance) liveDistance.textContent = `${roadKm} km (Rail track)`;
         } else if (mode === 'flight') {
             if (crowKm < 140) {
@@ -976,6 +1005,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 durationHours = (roadKm / 65) + 0.5;
                 estimatedCost = Math.round(roadKm * 7);
                 detailText = `Flight not practical (<150km); Road is faster`;
+                if (costDetail) costDetail.textContent = 'One-way road estimate per traveller';
                 if (liveDistance) liveDistance.textContent = `${roadKm} km (Road)`;
             } else {
                 // 700 km/h flight speed + 2.25 hrs (airport security, check-in, boarding)
@@ -983,6 +1013,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 durationHours = airHours + 2.25;
                 estimatedCost = Math.round(Math.max(2800, crowKm * 4.8));
                 detailText = `Air travel (~${formatHoursMins(airHours)} in air + airport transit)`;
+                if (costDetail) costDetail.textContent = 'One-way airfare estimate per traveller';
                 if (liveDistance) liveDistance.textContent = `${Math.round(crowKm)} km (Air direct)`;
             }
         }
@@ -1002,20 +1033,11 @@ document.addEventListener('DOMContentLoaded', () => {
             const numTravellers = travellersInput ? (parseInt(travellersInput.value) || 1) : 1;
 
             if (budgetInput && currentCalculatedCost > 0) {
-                // Total budget includes estimated transit for travellers + baseline stay/food
-                const mode = hiddenTransport ? hiddenTransport.value : 'car';
-                let totalEstimatedTransit = currentCalculatedCost;
-                
-                // If public transport, multiply by travellers
-                if (['bus', 'train', 'flight'].includes(mode)) {
-                    totalEstimatedTransit = currentCalculatedCost * numTravellers;
-                }
-
-                // Add a realistic 3-day basic stay & food allocation (₹2,500/person)
-                const recommendedTotal = totalEstimatedTransit + (numTravellers * 4000);
+                const returnTransit = getRoundTripTransportCost(numTravellers);
+                const recommendedTotal = returnTransit + (numTravellers * 4000);
                 budgetInput.value = recommendedTotal;
 
-                alert(`✨ Applied recommended budget of ₹${recommendedTotal.toLocaleString('en-IN')} (includes ₹${totalEstimatedTransit.toLocaleString('en-IN')} transit for ${numTravellers} traveller(s) + lodging/meals estimate)!`);
+                alert(`✨ Suggested total budget: ₹${recommendedTotal.toLocaleString('en-IN')} (includes ₹${returnTransit.toLocaleString('en-IN')} estimated return travel plus a basic trip allowance for ${numTravellers} traveller(s)).`);
             } else {
                 alert('Please select both a Starting Point and Destination first to calculate transit costs.');
             }
@@ -1142,38 +1164,334 @@ document.addEventListener('DOMContentLoaded', () => {
     const upcomingTripsList = document.getElementById('upcoming-trips-list');
     const summaryTotal = document.getElementById('summary-total');
     const summaryBalance = document.getElementById('summary-balance');
+    const tripPlanSummary = document.getElementById('trip-plan-summary');
+    const tripItineraryGrid = document.getElementById('trip-itinerary-grid');
+    const tripPlanEmpty = document.getElementById('trip-plan-empty');
+    const tripFormFeedback = document.getElementById('trip-form-feedback');
+    const planEverything = document.getElementById('plan-everything');
+    const planCategories = {
+        sightseeing: document.getElementById('plan-sightseeing'),
+        accommodation: document.getElementById('plan-accommodation'),
+        nightlife: document.getElementById('plan-nightlife')
+    };
+
+    function syncEverythingCheckbox() {
+        if (!planEverything) return;
+        planEverything.checked = Object.values(planCategories).every(input => input?.checked);
+    }
+
+    planEverything?.addEventListener('change', () => {
+        Object.values(planCategories).forEach(input => {
+            if (input) input.checked = planEverything.checked;
+        });
+        setPlannerFeedback('');
+    });
+    Object.values(planCategories).forEach(input => input?.addEventListener('change', () => {
+        syncEverythingCheckbox();
+        setPlannerFeedback('');
+    }));
+
+    function setPlannerFeedback(message, isError = false) {
+        if (!tripFormFeedback) return;
+        tripFormFeedback.textContent = message;
+        tripFormFeedback.classList.toggle('is-error', isError);
+    }
+
+    function formatTripCurrency(amount) {
+        return `₹${Math.max(0, Math.round(amount)).toLocaleString('en-IN')}`;
+    }
+
+    function escapeTripHTML(value) {
+        return String(value ?? '').replace(/[&<>"']/g, char => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        })[char]);
+    }
+
+    function getTripNights(departureDate, returnDate) {
+        const start = new Date(`${departureDate}T00:00:00`);
+        const end = new Date(`${returnDate}T00:00:00`);
+        return Math.max(0, Math.round((end - start) / 86400000));
+    }
 
     if (tripForm) {
         tripForm.addEventListener('submit', (e) => {
             e.preventDefault();
 
-            const startCity = startCitySelect ? startCitySelect.value : '';
-            const startState = startStateSelect ? startStateSelect.value : '';
-            const destCity = destCitySelect ? destCitySelect.value : '';
-            const destState = destStateSelect ? destStateSelect.value : '';
+            const startCity = startCitySelect?.value || '';
+            const startState = startStateSelect?.value || '';
+            const destCity = destCitySelect?.value || '';
+            const destState = destStateSelect?.value || '';
             const departureDate = document.getElementById('departure').value;
             const returnDate = document.getElementById('return').value;
-            const travellers = document.getElementById('travellers').value;
-            const budget = document.getElementById('trip-budget').value;
-            const mode = hiddenTransport ? hiddenTransport.value.toUpperCase() : 'CAR';
+            const travellers = Math.max(1, parseInt(document.getElementById('travellers').value, 10) || 1);
+            const budget = Number(document.getElementById('trip-budget').value);
+            const mode = hiddenTransport?.value || 'car';
+            const selected = Object.fromEntries(Object.entries(planCategories).map(([key, input]) => [key, Boolean(input?.checked)]));
+            const selectedNames = Object.entries(selected).filter(([, isSelected]) => isSelected).map(([key]) => key);
 
-            const distText = liveDistance ? liveDistance.textContent : '-- km';
-            const durText = liveDuration ? liveDuration.textContent : '--';
+            setPlannerFeedback('');
+            if (selectedNames.length === 0) {
+                setPlannerFeedback('Choose at least one: sightseeing, accommodation, or nightlife.', true);
+                return;
+            }
+            if (!startCity || !destCity || !departureDate || !returnDate || !Number.isFinite(budget) || budget <= 0) {
+                setPlannerFeedback('Complete the route, dates, traveller count, and total budget to build your plan.', true);
+                return;
+            }
+            if (returnDate < departureDate) {
+                setPlannerFeedback('The return date must be the same as or later than the departure date.', true);
+                return;
+            }
+            if (currentCalculatedCost <= 0) {
+                setPlannerFeedback('A travel estimate is unavailable for this route. Please choose another starting point or destination.', true);
+                return;
+            }
+
+            const tripNights = getTripNights(departureDate, returnDate);
+            const tripDays = Math.max(1, tripNights + 1);
+            const tripTravelCost = getRoundTripTransportCost(travellers);
+            const remainingAfterTravel = Math.max(0, budget - tripTravelCost);
+            const experienceData = typeof generateExperiencesForCity === 'function'
+                ? generateExperiencesForCity(destCity, destState)
+                : { party: [], accommodations: [] };
+
+            const placeCandidates = dataset
+                .filter(place => place.city?.toLowerCase() === destCity.toLowerCase()
+                    && (!place.state || place.state.toLowerCase() === destState.toLowerCase()))
+                .map(place => ({
+                    item: place,
+                    rating: Number(place.rating) || 0,
+                    cost: Math.max(0, Number(place.fee_raw) || 0) * travellers
+                }))
+                .sort((a, b) => b.rating - a.rating || a.cost - b.cost);
+
+            const partyCandidates = (experienceData.party || [])
+                .filter(place => place.city?.toLowerCase() === destCity.toLowerCase())
+                .map(place => ({
+                    item: place,
+                    rating: Number(place.rating) || 0,
+                    cost: Math.max(0, Number(place.cost_raw) || 0) * Math.ceil(travellers / 2)
+                }))
+                .sort((a, b) => b.rating - a.rating || a.cost - b.cost);
+
+            const stayCandidates = (experienceData.accommodations || [])
+                .filter(stay => stay.city?.toLowerCase() === destCity.toLowerCase())
+                .map(stay => {
+                    const capacityMatch = String(stay.room_info || '').match(/(?:up to|sleeps|for)\s+(\d+)\s*(?:guests|people|persons)?/i);
+                    const capacity = Math.max(1, parseInt(capacityMatch?.[1] || '2', 10));
+                    const rooms = Math.ceil(travellers / capacity);
+                    return {
+                        item: stay,
+                        rating: Number(stay.rating) || 0,
+                        cost: Math.max(0, Number(stay.price_raw) || 0) * tripNights * rooms,
+                        rooms
+                    };
+                })
+                .sort((a, b) => b.rating - a.rating || a.cost - b.cost);
+
+            const categoryWeights = { accommodation: 0.45, sightseeing: 0.4, nightlife: 0.15 };
+            const selectedBudgetCategories = selectedNames.filter(category =>
+                category !== 'accommodation' || tripNights > 0
+            );
+            const selectedWeightTotal = selectedBudgetCategories.reduce((sum, category) => sum + categoryWeights[category], 0);
+            const stayBudget = selected.accommodation && tripNights > 0 && selectedWeightTotal > 0
+                ? remainingAfterTravel * categoryWeights.accommodation / selectedWeightTotal
+                : 0;
+
+            let pickedStay = null;
+            let remainingBudget = remainingAfterTravel;
+            if (selected.accommodation && tripNights > 0 && stayCandidates.length > 0) {
+                const hasOtherCandidates = (selected.sightseeing && placeCandidates.length > 0)
+                    || (selected.nightlife && partyCandidates.length > 0);
+                const stayFallbackLimit = hasOtherCandidates ? remainingBudget * 0.65 : remainingBudget;
+                pickedStay = stayCandidates.find(stay => stay.cost <= stayBudget)
+                    || stayCandidates.find(stay => stay.cost <= stayFallbackLimit)
+                    || null;
+                if (pickedStay) remainingBudget -= pickedStay.cost;
+            }
+
+            const activityCategories = selectedNames.filter(category =>
+                category !== 'accommodation'
+                    && (category === 'sightseeing' ? placeCandidates.length > 0 : partyCandidates.length > 0)
+            );
+            const activityWeightTotal = activityCategories.reduce((sum, category) => sum + categoryWeights[category], 0);
+            const sightseeingBudget = selected.sightseeing && activityWeightTotal > 0
+                ? remainingBudget * categoryWeights.sightseeing / activityWeightTotal
+                : 0;
+            const nightlifeBudget = selected.nightlife && activityWeightTotal > 0
+                ? remainingBudget * categoryWeights.nightlife / activityWeightTotal
+                : 0;
+            const sightseeingLimit = tripDays * 2;
+            const nightlifeLimit = Math.max(1, tripNights);
+
+            function chooseWithinBudget(candidates, limit, categoryBudget) {
+                const chosen = [];
+                let spend = 0;
+                for (const candidate of candidates) {
+                    if (chosen.length >= limit) break;
+                    if (candidate.cost <= categoryBudget - spend) {
+                        chosen.push(candidate);
+                        spend += candidate.cost;
+                    }
+                }
+                return { chosen, spend };
+            }
+
+            const sightseeingChoice = selected.sightseeing
+                ? chooseWithinBudget(placeCandidates, sightseeingLimit, sightseeingBudget)
+                : { chosen: [], spend: 0 };
+            const nightlifeChoice = selected.nightlife
+                ? chooseWithinBudget(partyCandidates, nightlifeLimit, nightlifeBudget)
+                : { chosen: [], spend: 0 };
+
+            let leftoverForActivities = Math.max(0, remainingBudget - sightseeingChoice.spend - nightlifeChoice.spend);
+            const selectedPlaces = new Set(sightseeingChoice.chosen.map(candidate => candidate.item.id));
+            const selectedParty = new Set(nightlifeChoice.chosen.map(candidate => candidate.item.id));
+            const overflowCandidates = [
+                ...placeCandidates.filter(candidate => !selectedPlaces.has(candidate.item.id) && selected.sightseeing && sightseeingChoice.chosen.length < sightseeingLimit)
+                    .map(candidate => ({ ...candidate, category: 'sightseeing' })),
+                ...partyCandidates.filter(candidate => !selectedParty.has(candidate.item.id) && selected.nightlife && nightlifeChoice.chosen.length < nightlifeLimit)
+                    .map(candidate => ({ ...candidate, category: 'nightlife' }))
+            ].sort((a, b) => b.rating - a.rating || a.cost - b.cost);
+
+            overflowCandidates.forEach(candidate => {
+                if (candidate.cost > leftoverForActivities) return;
+                if (candidate.category === 'sightseeing' && sightseeingChoice.chosen.length < sightseeingLimit) {
+                    sightseeingChoice.chosen.push(candidate);
+                    sightseeingChoice.spend += candidate.cost;
+                    leftoverForActivities -= candidate.cost;
+                } else if (candidate.category === 'nightlife' && nightlifeChoice.chosen.length < nightlifeLimit) {
+                    nightlifeChoice.chosen.push(candidate);
+                    nightlifeChoice.spend += candidate.cost;
+                    leftoverForActivities -= candidate.cost;
+                }
+            });
+
+            const staySpend = pickedStay?.cost || 0;
+            const estimatedTotal = tripTravelCost + staySpend + sightseeingChoice.spend + nightlifeChoice.spend;
+            const budgetRemaining = budget - estimatedTotal;
+            const modeLabels = {
+                car: 'own car', bike: 'own bike', cab: 'rented cab',
+                bus: 'bus', train: 'train', flight: 'flight'
+            };
+            const distText = liveDistance?.textContent || '-- km';
+            const durText = liveDuration?.textContent || '--';
+            const formatDate = value => new Date(`${value}T00:00:00`).toLocaleDateString('en-IN', {
+                day: 'numeric', month: 'short', year: 'numeric'
+            });
+
+            const notices = [];
+            if (tripTravelCost > budget) {
+                notices.push(`Estimated return travel alone is ${formatTripCurrency(tripTravelCost - budget)} over your budget. Try a closer destination or a lower-cost travel mode.`);
+            }
+            if (selected.accommodation && tripNights === 0) {
+                notices.push('This is a same-day trip, so an overnight stay was not added.');
+            } else if (selected.accommodation && !stayCandidates.length) {
+                notices.push(`No accommodation listings are available for ${destCity} in the current dataset.`);
+            } else if (selected.accommodation && !pickedStay) {
+                notices.push('No listed stay fits the available budget for this group and trip length.');
+            }
+            if (selected.sightseeing && !placeCandidates.length) {
+                notices.push(`No sightseeing listings are available for ${destCity} in the current dataset.`);
+            } else if (selected.sightseeing && !sightseeingChoice.chosen.length) {
+                notices.push('No sightseeing entry fees fit the remaining budget.');
+            }
+            if (selected.nightlife && !partyCandidates.length) {
+                notices.push(`No nightlife listings are available for ${destCity} in the current dataset.`);
+            } else if (selected.nightlife && !nightlifeChoice.chosen.length) {
+                notices.push('No nightlife options fit the remaining budget.');
+            }
+
+            if (tripPlanSummary) {
+                const budgetRows = [
+                    ['Return travel', tripTravelCost],
+                    ...(selected.accommodation && tripNights > 0 ? [['Accommodation', staySpend]] : []),
+                    ...(selected.sightseeing ? [['Sightseeing', sightseeingChoice.spend]] : []),
+                    ...(selected.nightlife ? [['Nightlife', nightlifeChoice.spend]] : [])
+                ];
+                tripPlanSummary.innerHTML = `
+                    <div class="trip-plan-overview">
+                        <div class="trip-plan-heading">
+                            <span class="trip-plan-eyebrow"><i class="fa-solid fa-wand-magic-sparkles"></i> Budget-matched suggestion</span>
+                            <h3>${escapeTripHTML(destCity)} trip plan</h3>
+                            <p>${escapeTripHTML(startCity)}, ${escapeTripHTML(startState)} → ${escapeTripHTML(destCity)}, ${escapeTripHTML(destState)} · ${travellers} traveller${travellers === 1 ? '' : 's'} · ${tripDays} day${tripDays === 1 ? '' : 's'} · ${escapeTripHTML(modeLabels[mode] || mode)}</p>
+                        </div>
+                        <div class="trip-budget-breakdown">
+                            ${budgetRows.map(([label, amount]) => `<div class="trip-budget-line"><span>${label}</span><strong>${formatTripCurrency(amount)}</strong></div>`).join('')}
+                            <div class="trip-budget-line trip-budget-line--total"><span>Estimated total</span><strong>${formatTripCurrency(estimatedTotal)}</strong></div>
+                            <div class="trip-budget-line trip-budget-line--balance"><span>${budgetRemaining >= 0 ? 'Budget left' : 'Over budget'}</span><strong>${formatTripCurrency(Math.abs(budgetRemaining))}</strong></div>
+                        </div>
+                        <p class="trip-plan-estimate-note">Place, stay, and travel costs are estimates for the full group. Travel includes a return journey; own vehicles and cabs are scaled for group size.</p>
+                        ${notices.length ? `<ul class="trip-plan-notices">${notices.map(note => `<li>${escapeTripHTML(note)}</li>`).join('')}</ul>` : ''}
+                    </div>
+                `;
+                tripPlanSummary.classList.remove('hidden');
+            }
+
+            if (tripItineraryGrid) {
+                const dayPlans = Array.from({ length: tripDays }, () => []);
+                const addEvent = (day, icon, text) => dayPlans[Math.min(day, tripDays - 1)].push({ icon, text });
+                addEvent(0, 'fa-route', `Travel from ${startCity} to ${destCity} by ${modeLabels[mode] || mode} · ${distText} · about ${durText} one way.`);
+
+                if (pickedStay) {
+                    addEvent(0, 'fa-bed', `Check in at ${pickedStay.item.name}. Estimated ${tripNights}-night group cost: ${formatTripCurrency(staySpend)}.`);
+                }
+
+                sightseeingChoice.chosen.forEach((candidate, index) => {
+                    const day = Math.min(Math.floor(index / 2), tripDays - 1);
+                    const place = candidate.item;
+                    const feeText = candidate.cost === 0 ? 'free entry' : `${formatTripCurrency(candidate.cost)} estimated entry for the group`;
+                    addEvent(day, 'fa-landmark', `Visit ${place.name} · ${place.type || 'attraction'} · ${feeText} · ${place.time || 'allow time to explore'} · ${candidate.rating.toFixed(1)}★.`);
+                });
+
+                nightlifeChoice.chosen.forEach((candidate, index) => {
+                    const day = Math.min(index, Math.max(0, tripNights - 1));
+                    const venue = candidate.item;
+                    addEvent(day, 'fa-martini-glass-citrus', `Evening at ${venue.name} · ${venue.type || 'nightlife'} · ${formatTripCurrency(candidate.cost)} estimated spend for the group · ${candidate.rating.toFixed(1)}★.`);
+                });
+
+                if (tripNights > 0) {
+                    addEvent(tripDays - 1, 'fa-suitcase-rolling', `Check out and return to ${startCity} by ${modeLabels[mode] || mode}.`);
+                } else {
+                    addEvent(0, 'fa-suitcase-rolling', `Return to ${startCity} the same day by ${modeLabels[mode] || mode}.`);
+                }
+
+                const datesStart = new Date(`${departureDate}T00:00:00`);
+                tripItineraryGrid.innerHTML = dayPlans.map((events, index) => {
+                    const date = new Date(datesStart);
+                    date.setDate(date.getDate() + index);
+                    const dateLabel = date.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
+                    const eventList = events.map(event => `<li><i class="fa-solid ${event.icon}"></i> ${escapeTripHTML(event.text)}</li>`).join('');
+                    return `
+                        <article class="itinerary-card">
+                            <div class="day-badge">Day ${index + 1}</div>
+                            <div class="itinerary-body">
+                                <h3>${escapeTripHTML(dateLabel)}</h3>
+                                <ul class="timeline-list">${eventList}</ul>
+                            </div>
+                        </article>
+                    `;
+                }).join('');
+                tripItineraryGrid.classList.remove('hidden');
+            }
+
+            tripPlanEmpty?.classList.add('hidden');
 
             if (summaryTotal && summaryBalance) {
-                const formattedBudget = Number(budget).toLocaleString('en-IN');
-                summaryTotal.textContent = `₹${formattedBudget}`;
-                summaryBalance.textContent = `₹${formattedBudget}`;
+                summaryTotal.textContent = formatTripCurrency(budget);
+                summaryBalance.textContent = formatTripCurrency(Math.max(0, budgetRemaining));
             }
 
             if (upcomingTripsList) {
                 const tripCard = document.createElement('div');
+                const included = selectedNames.map(category => category === 'sightseeing' ? 'Sightseeing' : category === 'accommodation' ? 'Accommodation' : 'Nightlife').join(', ');
                 tripCard.className = 'saved-trip-item';
                 tripCard.innerHTML = `
                     <div class="saved-trip-info">
-                        <h4><i class="fa-solid fa-location-dot" style="color: var(--primary-color);"></i> ${destCity}, ${destState}</h4>
-                        <span>${startCity} (${startState}) ➔ ${destCity} • ${travellers} Traveller(s) via <strong>${mode}</strong></span><br>
-                        <small style="color: var(--text-muted);"><i class="fa-regular fa-calendar"></i> ${departureDate} to ${returnDate} • Route: ${distText} (${durText}) • Budget: ₹${Number(budget).toLocaleString('en-IN')}</small>
+                        <h4><i class="fa-solid fa-location-dot" style="color: var(--primary-color);"></i> ${escapeTripHTML(destCity)}, ${escapeTripHTML(destState)}</h4>
+                        <span>${escapeTripHTML(startCity)} (${escapeTripHTML(startState)}) → ${escapeTripHTML(destCity)} · ${travellers} traveller${travellers === 1 ? '' : 's'} via <strong>${escapeTripHTML(modeLabels[mode] || mode)}</strong></span><br>
+                        <small style="color: var(--text-muted);"><i class="fa-regular fa-calendar"></i> ${formatDate(departureDate)} to ${formatDate(returnDate)} · ${distText} (${durText} one way) · Budget ${formatTripCurrency(budget)} · Plan estimate ${formatTripCurrency(estimatedTotal)}</small><br>
+                        <small style="color: var(--text-muted);">Includes: ${escapeTripHTML(included)}</small>
                     </div>
                     <span class="card-badge" style="position: static; background: var(--primary-color);">Planned</span>
                 `;
@@ -1184,12 +1502,12 @@ document.addEventListener('DOMContentLoaded', () => {
                     upcomingTripsList.style.border = 'none';
                     upcomingTripsList.style.padding = '0';
                 }
-
                 upcomingTripsList.prepend(tripCard);
             }
 
-            alert(`🎉 Great! Your trip from ${startCity} to ${destCity} via ${mode} (${distText}) has been planned successfully!`);
-            window.location.hash = '#trips';
+            setPlannerFeedback(`Plan created for ${destCity}. Review the budget breakdown and day-by-day suggestions below.`);
+            window.location.hash = '#itinerary';
+            tripPlanSummary?.scrollIntoView({ behavior: 'smooth', block: 'start' });
         });
     }
 });

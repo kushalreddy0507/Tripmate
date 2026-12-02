@@ -238,7 +238,7 @@
         <section id="planner" class="section">
             <div class="section-header">
                 <h2>Plan Your Trip & Live Transit Calculator</h2>
-                <p>Select your starting state and city, pick your destination, choose your mode of transport, and get live distance and travel time calculations instantly!</p>
+                <p>Choose your route, travel style, trip dates, budget, and the experiences you want. TripMate will build a day-by-day plan that fits your group and budget.</p>
             </div>
 
             <div class="planner-wrapper">
@@ -293,6 +293,13 @@
                                     <small>Own Vehicle</small>
                                 </div>
                             </button>
+                            <button type="button" class="transport-btn" data-mode="cab">
+                                <i class="fa-solid fa-taxi"></i>
+                                <div class="t-info">
+                                    <strong>Rented Cab</strong>
+                                    <small>Estimated fare</small>
+                                </div>
+                            </button>
                             <button type="button" class="transport-btn" data-mode="bus">
                                 <i class="fa-solid fa-bus"></i>
                                 <div class="t-info">
@@ -342,12 +349,12 @@
                             <div class="r-metric">
                                 <span class="r-label"><i class="fa-solid fa-gas-pump"></i> Est. Transit Cost</span>
                                 <strong id="live-transport-cost">₹0</strong>
-                                <small id="cost-detail">Fuel / Tickets estimate</small>
+                                <small id="cost-detail">One-way estimate; return fare included in the plan</small>
                             </div>
                         </div>
                         <div class="route-footer">
                             <button type="button" id="apply-budget-btn" class="btn-text">
-                                <i class="fa-solid fa-wand-magic-sparkles"></i> Auto-fill estimated transit cost into Total Budget
+                                <i class="fa-solid fa-wand-magic-sparkles"></i> Suggest a starting budget
                             </button>
                         </div>
                     </div>
@@ -370,12 +377,36 @@
 
                         <div class="form-group">
                             <label for="trip-budget"><i class="fa-solid fa-indian-rupee-sign"></i> Total Budget (₹):</label>
-                            <input type="number" id="trip-budget" name="budget" min="0" placeholder="Enter your total budget" required>
+                            <input type="number" id="trip-budget" name="budget" min="1" placeholder="Enter your total budget" required>
                         </div>
                     </div>
 
+                    <fieldset class="trip-inclusion-fieldset">
+                        <legend><i class="fa-solid fa-list-check"></i> What should your trip include?</legend>
+                        <p class="trip-inclusion-help">Choose everything or select only the experiences you want.</p>
+                        <div class="trip-inclusion-options">
+                            <label class="trip-inclusion-option trip-inclusion-option--all">
+                                <input type="checkbox" id="plan-everything" checked>
+                                <span><i class="fa-solid fa-wand-magic-sparkles"></i> Everything</span>
+                            </label>
+                            <label class="trip-inclusion-option">
+                                <input type="checkbox" id="plan-sightseeing" checked>
+                                <span><i class="fa-solid fa-landmark"></i> Sightseeing</span>
+                            </label>
+                            <label class="trip-inclusion-option">
+                                <input type="checkbox" id="plan-accommodation" checked>
+                                <span><i class="fa-solid fa-bed"></i> Accommodation</span>
+                            </label>
+                            <label class="trip-inclusion-option">
+                                <input type="checkbox" id="plan-nightlife" checked>
+                                <span><i class="fa-solid fa-martini-glass-citrus"></i> Nightlife</span>
+                            </label>
+                        </div>
+                        <p id="trip-form-feedback" class="trip-form-feedback" aria-live="polite"></p>
+                    </fieldset>
+
                     <button type="submit" class="btn btn-primary btn-submit">
-                        <i class="fa-solid fa-circle-check"></i> Create My Trip & Save Route
+                        <i class="fa-solid fa-wand-magic-sparkles"></i> Build My Budget-Friendly Trip
                     </button>
                 </form>
             </div>
@@ -385,10 +416,16 @@
         <section id="itinerary" class="section section-alt">
             <div class="section-header">
                 <h2>Your Travel Itinerary</h2>
-                <p>Organise your activities day by day.</p>
+                <p>Your suggested accommodation, sightseeing, nightlife, and travel are arranged around your dates and budget.</p>
             </div>
 
-            <div class="itinerary-grid">
+            <div id="trip-plan-empty" class="trip-plan-empty">
+                <i class="fa-solid fa-route"></i>
+                <h3>Your trip plan will appear here</h3>
+                <p>Enter your route, dates, group size, budget, and preferences above to get a personalized itinerary.</p>
+            </div>
+            <div id="trip-plan-summary" class="trip-plan-summary hidden" aria-live="polite"></div>
+            <div class="itinerary-grid hidden" id="trip-itinerary-grid">
                 <article class="itinerary-card">
                     <div class="day-badge">Day 1</div>
                     <div class="itinerary-body">

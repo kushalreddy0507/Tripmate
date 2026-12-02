@@ -1278,6 +1278,205 @@ img {
     margin-top: 0.25rem;
 }
 
+/* Budget-based trip planner */
+.trip-inclusion-fieldset {
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    padding: 1.25rem;
+    margin: 0 0 1.5rem;
+    background: var(--bg-alt);
+}
+
+.trip-inclusion-fieldset legend {
+    padding: 0 0.45rem;
+    color: var(--text-main);
+    font-weight: 700;
+}
+
+.trip-inclusion-fieldset legend i {
+    color: var(--primary-color);
+    margin-right: 0.35rem;
+}
+
+.trip-inclusion-help {
+    color: var(--text-muted);
+    margin: 0 0 0.85rem;
+    font-size: 0.9rem;
+}
+
+.trip-inclusion-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+    gap: 0.75rem;
+}
+
+.trip-inclusion-option {
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.7rem 0.85rem;
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    background: var(--bg-card);
+    color: var(--text-main);
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.trip-inclusion-option:hover {
+    border-color: var(--primary-color);
+    transform: translateY(-1px);
+}
+
+.trip-inclusion-option input {
+    width: 1rem;
+    height: 1rem;
+    accent-color: var(--primary-color);
+}
+
+.trip-inclusion-option span {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-weight: 600;
+}
+
+.trip-inclusion-option span i {
+    color: var(--primary-color);
+}
+
+.trip-inclusion-option--all {
+    border-color: var(--primary-color);
+}
+
+.trip-form-feedback {
+    min-height: 1.25rem;
+    margin: 0.8rem 0 0;
+    color: var(--success-color);
+    font-size: 0.88rem;
+}
+
+.trip-form-feedback.is-error {
+    color: #dc2626;
+}
+
+.trip-plan-empty,
+.trip-plan-overview {
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+    background: var(--bg-card);
+    box-shadow: var(--shadow-sm);
+}
+
+.trip-plan-empty {
+    grid-column: 1 / -1;
+    padding: 2.25rem 1.5rem;
+    text-align: center;
+    color: var(--text-muted);
+}
+
+.trip-plan-empty > i {
+    color: var(--primary-color);
+    font-size: 2rem;
+    margin-bottom: 0.75rem;
+}
+
+.trip-plan-empty h3 {
+    color: var(--text-main);
+    margin: 0 0 0.5rem;
+}
+
+.trip-plan-empty p {
+    margin: 0;
+}
+
+.trip-plan-summary {
+    margin-bottom: 1.5rem;
+}
+
+.trip-plan-overview {
+    padding: 1.5rem;
+}
+
+.trip-plan-eyebrow {
+    color: var(--primary-color);
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.trip-plan-heading h3 {
+    margin: 0.45rem 0;
+    color: var(--text-main);
+    font-size: 1.5rem;
+}
+
+.trip-plan-heading p {
+    color: var(--text-muted);
+    margin: 0 0 1.25rem;
+}
+
+.trip-budget-breakdown {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+    gap: 0.65rem;
+}
+
+.trip-budget-line {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    padding: 0.85rem 1rem;
+    border-radius: 10px;
+    background: var(--bg-alt);
+    color: var(--text-muted);
+    font-size: 0.88rem;
+}
+
+.trip-budget-line strong {
+    color: var(--text-main);
+    font-size: 1.05rem;
+}
+
+.trip-budget-line--total {
+    border: 1px solid var(--primary-color);
+}
+
+.trip-budget-line--balance {
+    border: 1px solid var(--success-color);
+}
+
+.trip-plan-estimate-note {
+    margin: 0.9rem 0 0;
+    color: var(--text-muted);
+    font-size: 0.82rem;
+}
+
+.trip-plan-notices {
+    margin: 0.85rem 0 0;
+    padding: 0.85rem 1rem 0.85rem 2rem;
+    border-radius: 10px;
+    background: rgba(245, 158, 11, 0.12);
+    color: var(--text-main);
+}
+
+.trip-plan-notices li + li {
+    margin-top: 0.35rem;
+}
+
+@media (max-width: 600px) {
+    .trip-inclusion-fieldset,
+    .trip-plan-overview {
+        padding: 1rem;
+    }
+
+    .trip-plan-heading h3 {
+        font-size: 1.25rem;
+    }
+}
+
 /* 10. Budget Tracker */
 .budget-container {
     display: grid;
