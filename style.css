@@ -1684,13 +1684,20 @@ img {
     margin-right: 0.35rem;
 }
 
-/* Free OpenStreetMap place discovery inside the trip planner */
+/* Live place discovery for the Explore and Plan My Trip sections */
 .live-place-discovery {
     margin: 0 0 1.5rem;
     padding: 1.35rem;
     border: 1px solid var(--border-color);
     border-radius: 16px;
     background: var(--bg-alt);
+}
+
+.explore-live-place-discovery {
+    margin-top: 1.5rem;
+    margin-bottom: 2rem;
+    border-color: color-mix(in srgb, var(--primary-color) 45%, var(--border-color));
+    background: linear-gradient(145deg, var(--bg-alt), color-mix(in srgb, var(--primary-color) 6%, var(--bg-card)));
 }
 
 .live-place-heading,
@@ -1731,6 +1738,34 @@ img {
     flex: 0 0 auto;
     min-height: 42px;
     padding: 0.65rem 1rem;
+}
+
+.live-place-location-pickers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    align-items: flex-end;
+}
+
+.live-place-location-pickers label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    color: var(--text-main);
+    font-size: 0.73rem;
+    font-weight: 750;
+}
+
+.live-place-location-pickers select {
+    min-width: 190px;
+    min-height: 40px;
+    padding: 0.45rem 0.65rem;
+    border: 1px solid var(--border-color);
+    border-radius: 9px;
+    background: var(--bg-card);
+    color: var(--text-main);
+    font: inherit;
+    font-size: 0.8rem;
 }
 
 .live-place-search-btn:disabled {
@@ -1831,6 +1866,24 @@ img {
     font-size: 0.78rem;
 }
 
+.live-place-card-topline {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+}
+
+.live-place-distance {
+    color: var(--text-muted);
+    font-size: 0.74rem;
+    font-weight: 650;
+}
+
+.live-place-distance i {
+    color: var(--primary-color);
+}
+
 .live-place-card-meta {
     display: flex;
     align-items: center;
@@ -1873,6 +1926,23 @@ img {
     cursor: pointer;
 }
 
+.live-place-details {
+    display: grid;
+    gap: 0.45rem;
+    padding: 0.75rem;
+    border-radius: 9px;
+    background: var(--bg-alt);
+}
+
+.live-place-details p {
+    font-size: 0.78rem;
+}
+
+.live-place-detail-note {
+    color: var(--text-muted);
+    font-size: 0.72rem;
+}
+
 .live-place-hours-list {
     margin: 0.45rem 0 0;
     padding-left: 1rem;
@@ -1892,6 +1962,21 @@ img {
     font-size: 0.8rem;
     font-weight: 700;
     text-decoration: none;
+}
+
+.live-place-detail-toggle {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--primary-color);
+    font: inherit;
+    font-size: 0.8rem;
+    font-weight: 750;
+    cursor: pointer;
+}
+
+.live-place-detail-toggle:hover {
+    text-decoration: underline;
 }
 
 .live-place-actions a:hover {
@@ -1920,6 +2005,15 @@ img {
 
     .live-place-search-btn {
         align-self: flex-start;
+    }
+
+    .live-place-location-pickers {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .live-place-location-pickers select {
+        width: 100%;
     }
 
 }

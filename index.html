@@ -124,6 +124,45 @@
                 <p>Discover 4,700+ verified attractions, pubs, clubs, beach shacks, Airbnbs, luxury villas, single rooms, and resorts across 349 cities in all 36 States &amp; Union Territories.</p>
             </div>
 
+            <section class="live-place-discovery explore-live-place-discovery" data-live-place-discovery data-live-place-scope="explore" aria-labelledby="explore-live-place-title">
+                <div class="live-place-heading">
+                    <div>
+                        <span class="live-place-eyebrow"><i class="fa-solid fa-tower-broadcast"></i> LIVE CITY FINDER</span>
+                        <h3 id="explore-live-place-title">Places near <span data-live-place-city-label>your chosen city</span></h3>
+                        <p>Search current map listings for a city across India, then open a listing for available details.</p>
+                    </div>
+                    <div class="live-place-location-pickers">
+                        <label for="explore-live-state">State / UT
+                            <select id="explore-live-state" data-live-place-state>
+                                <option value="">Choose a state or UT</option>
+                            </select>
+                        </label>
+                        <label for="explore-live-city">City / destination
+                            <select id="explore-live-city" data-live-place-city disabled>
+                                <option value="">Choose a state first</option>
+                            </select>
+                        </label>
+                    </div>
+                    <button type="button" class="btn btn-primary live-place-search-btn" data-live-place-search disabled>
+                        <i class="fa-solid fa-magnifying-glass"></i> Find live places
+                    </button>
+                </div>
+
+                <div class="live-place-controls">
+                    <div class="live-place-category-tabs" role="group" aria-label="Explore live place category">
+                        <button type="button" class="live-place-category-btn active" data-live-place-category="sightseeing" aria-pressed="true"><i class="fa-solid fa-landmark"></i> Sightseeing</button>
+                        <button type="button" class="live-place-category-btn" data-live-place-category="accommodation" aria-pressed="false"><i class="fa-solid fa-bed"></i> Accommodation</button>
+                        <button type="button" class="live-place-category-btn" data-live-place-category="nightlife" aria-pressed="false"><i class="fa-solid fa-martini-glass-citrus"></i> Nightlife</button>
+                    </div>
+                </div>
+
+                <p class="live-place-budget-note"><i class="fa-solid fa-circle-info"></i> Search covers community map listings within about 25 km of the selected city center; listings can be incomplete or out of date. Hours, contacts, and hotel classification appear when listed. TripMate's saved data supplies budget estimates and rating filters.</p>
+                <p class="live-place-status" data-live-place-status aria-live="polite">Choose a state and city to see live local suggestions.</p>
+                <div class="live-place-results" data-live-place-results aria-live="polite"></div>
+                <button type="button" class="btn-text live-place-load-more hidden" data-live-place-more>Show more suggestions</button>
+                <p class="live-place-attribution">Place search by <a href="https://www.geoapify.com/" target="_blank" rel="noopener noreferrer"><strong>Geoapify</strong></a> · Data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer"><strong>OpenStreetMap contributors</strong></a></p>
+            </section>
+
             <!-- DESTINATION CONTROLS, EXPERIENCE TABS & BUDGET FILTER -->
             <div class="explore-controls-wrapper">
                 
@@ -311,15 +350,15 @@
                         </div>
                     </div>
 
-                    <section id="live-place-discovery" class="live-place-discovery" aria-labelledby="live-place-title">
+                    <section id="live-place-discovery" class="live-place-discovery" data-live-place-discovery data-live-place-scope="planner" aria-labelledby="live-place-title">
                         <div class="live-place-heading">
                             <div>
-                                <span class="live-place-eyebrow"><i class="fa-solid fa-sparkles"></i> LIVE PLACE DISCOVERY</span>
-                                <h3 id="live-place-title">Explore <span id="live-place-city-label">your destination</span></h3>
-                                <p>Find current suggestions for sightseeing, stays, and nightlife.</p>
+                                <span class="live-place-eyebrow"><i class="fa-solid fa-tower-broadcast"></i> LIVE CITY FINDER</span>
+                                <h3 id="live-place-title">Places near <span id="live-place-city-label" data-live-place-city-label>your destination</span></h3>
+                                <p>Open a listing to see any available hours, phone, and website details.</p>
                             </div>
-                            <button type="button" id="live-place-search-btn" class="btn btn-primary live-place-search-btn" disabled>
-                                <i class="fa-solid fa-magnifying-glass"></i> Find places
+                            <button type="button" id="live-place-search-btn" class="btn btn-primary live-place-search-btn" data-live-place-search disabled>
+                                <i class="fa-solid fa-magnifying-glass"></i> Find live places
                             </button>
                         </div>
 
@@ -332,10 +371,11 @@
 
                         </div>
 
-                        <p class="live-place-budget-note"><i class="fa-solid fa-circle-info"></i> Free community map data may not include ratings, prices, hours, or contact details for every place. TripMate's saved data continues to provide budget estimates.</p>
-                        <p id="live-place-status" class="live-place-status" aria-live="polite">Choose a destination city to see free place suggestions.</p>
-                        <div id="live-place-results" class="live-place-results" aria-live="polite"></div>
-                        <p class="live-place-attribution">Place data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer"><strong translate="no">OpenStreetMap contributors</strong></a> (ODbL)</p>
+                        <p class="live-place-budget-note"><i class="fa-solid fa-circle-info"></i> Hours, contacts, and hotel classification appear when contributors have listed them. Community map data can be incomplete or out of date; prices and guest-review scores aren't consistently available. TripMate's saved data continues to provide budget estimates.</p>
+                        <p id="live-place-status" class="live-place-status" data-live-place-status aria-live="polite">Choose a destination city to see live local suggestions.</p>
+                        <div id="live-place-results" class="live-place-results" data-live-place-results aria-live="polite"></div>
+                        <button type="button" class="btn-text live-place-load-more hidden" data-live-place-more>Show more suggestions</button>
+                        <p class="live-place-attribution">Place search by <a href="https://www.geoapify.com/" target="_blank" rel="noopener noreferrer"><strong>Geoapify</strong></a> · Data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer"><strong>OpenStreetMap contributors</strong></a></p>
                     </section>
 
                     <!-- MODE OF TRANSPORT SELECTOR -->

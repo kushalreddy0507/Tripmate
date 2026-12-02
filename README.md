@@ -33,11 +33,13 @@ For local development, copy `.env.example` to `.env.local`, fill in the same val
 
 Passwords are hashed on the server and browser sessions use an HTTP-only cookie. The current version verifies the password only; email and phone ownership checks, password reset, and real email/SMS one-time codes require a configured delivery provider and are not enabled yet.
 
-## 🗺️ Free place discovery
+## 🗺️ Live place discovery
 
-The trip planner keeps TripMate's bundled places and budget estimates, and adds live suggestions from OpenStreetMap for sightseeing, accommodation, and nightlife in a selected Indian city. Where map contributors have provided them, results include an address, opening hours, phone number, and website. Live results do not provide consistent star ratings, prices, or availability, so budget planning continues to use TripMate's saved estimates.
+Explore and Plan My Trip both search Geoapify for nearby sightseeing, accommodation, and nightlife in the selected Indian city. Results are searched within about 25 km of the selected city coordinate, ordered by distance, and refreshed from a 15-minute cache. Search results include place names, category, area/address, and distance. A user can open an individual result to request its available hours, phone, website, description, and accommodation classification. This detail request is made only when opened.
 
-This integration uses the public Overpass map-data service and needs no Google API key or new billing account. It uses the existing Upstash Redis connection for authentication, per-user rate limits, and a six-hour result cache. Requests are capped to protect the shared public service. Community data can be incomplete, and the public service can be temporarily busy. OpenStreetMap data is provided under the [Open Database License](https://www.openstreetmap.org/copyright); the page displays the required contributor attribution.
+Geoapify's Places API uses OpenStreetMap data. It offers a free plan with 3,000 credits per day and does not require a credit card; TripMate limits its own use to 2,700 API requests/credits per rolling day and caches searches for 15 minutes. The free plan requires Geoapify and OpenStreetMap attribution, which is shown beside both result lists. Community listings may be incomplete or out of date. Guest review ratings, hotel availability, and current prices are not provided consistently; TripMate's saved data remains the source for its budget estimates. An accommodation star classification, when listed, is not a guest-review score.
+
+To connect the live search, create a Geoapify account and copy its API key into the Vercel environment variable `GEOAPIFY_API_KEY` for Production (and Preview if needed), then redeploy. For local development, put the same key in `.env.local`. Keep this key server-side; do not place it in frontend JavaScript or commit it. Authentication and rate limits continue to use the existing Upstash Redis connection.
 
 ---
 

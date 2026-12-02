@@ -990,6 +990,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const startCitySelect = document.getElementById('start-city');
     const destStateSelect = document.getElementById('dest-state');
     const destCitySelect = document.getElementById('dest-city');
+    const exploreLiveStateSelect = document.getElementById('explore-live-state');
+    const exploreLiveCitySelect = document.getElementById('explore-live-city');
     const transportBtns = document.querySelectorAll('.transport-btn');
     const hiddenTransport = document.getElementById('selected-transport');
     const applyBudgetBtn = document.getElementById('apply-budget-btn');
@@ -1057,6 +1059,16 @@ document.addEventListener('DOMContentLoaded', () => {
                 destStateSelect.appendChild(opt);
             });
         }
+
+        if (exploreLiveStateSelect) {
+            exploreLiveStateSelect.innerHTML = '<option value="">Choose a state or UT</option>';
+            states.forEach(state => {
+                const opt = document.createElement('option');
+                opt.value = state;
+                opt.textContent = state;
+                exploreLiveStateSelect.appendChild(opt);
+            });
+        }
     }
 
     // Populate City Dropdown for a given State
@@ -1096,6 +1108,12 @@ document.addEventListener('DOMContentLoaded', () => {
             calculateLiveTransit();
         });
         destCitySelect.addEventListener('change', calculateLiveTransit);
+    }
+
+    if (exploreLiveStateSelect && exploreLiveCitySelect) {
+        exploreLiveStateSelect.addEventListener('change', () => {
+            populateCitySelect(exploreLiveStateSelect, exploreLiveCitySelect, 'Choose a city or destination');
+        });
     }
 
     // Vehicle Ownership Toggle & Mode of Transport Buttons
@@ -1598,19 +1616,13 @@ document.addEventListener('DOMContentLoaded', () => {
         return pState === sLower || pState.includes(sLower) || sLower.includes(pState);
     }
 
-    const livePlaceSearchBtn = document.getElementById('live-place-search-btn');
-    const livePlaceCategoryButtons = [...document.querySelectorAll('[data-live-place-category]')];
-    const livePlaceStatus = document.getElementById('live-place-status');
-    const livePlaceResultsEl = document.getElementById('live-place-results');
-    const livePlaceCityLabel = document.getElementById('live-place-city-label');
-    let livePlaceCategory = 'sightseeing';
-    let livePlaceItems = [];
-    let livePlaceRequestVersion = 0;
+    const livePlacePanels = [...document.querySelectorAll('[data-live-place-discovery]')];
 
-    function setLivePlaceStatus(message, isError = false) {
-        if (!livePlaceStatus) return;
-        livePlaceStatus.textContent = message;
-        livePlaceStatus.classList.toggle('is-error', isError);
+    function setLivePlaceStatus(panel, message, isError = false) {
+        const status = panel.querySelector('[data-live-place-status]');
+        if (!status) return;
+        status.textContent = message;
+        status.classList.toggle('is-error', isError);
     }
 
     function safeLivePlaceUrl(value) {
@@ -1623,82 +1635,141 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    function renderLivePlaceResults() {
-        if (!livePlaceResultsEl) return;
-        livePlaceResultsEl.innerHTML = livePlaceItems.map(place => {
+    function detailsMarkup(place) {
+        const details = place.details;
+        if (!details) return '';
+        const lines = [];
+        if (details.description) lines.push(`<p>${escapeTripHTML(details.description)}</p>`);
+        if (details.openingHours) lines.push(`<p><i class="fa-regular fa-clock"></i> ${escapeTripHTML(details.openingHours)}</p>`);
+        if (details.phone) {
+            const tel = String(details.phone).replace(/[^+\d]/g, '');
+            if (tel) lines.push(`<p><i class="fa-solid fa-phone"></i> <a href="tel:${encodeURIComponent(tel)}">${escapeTripHTML(details.phone)}</a></p>`);
+        }
+        if (details.email) lines.push(`<p><i class="fa-regular fa-envelope"></i> <a href="mailto:${escapeTripHTML(details.email)}">${escapeTripHTML(details.email)}</a></p>`);
+        const website = safeLivePlaceUrl(details.website);
+        if (website) lines.push(`<p><i class="fa-solid fa-arrow-up-right-from-square"></i> <a href="${escapeTripHTML(website)}" target="_blank" rel="noopener noreferrer">Official website</a></p>`);
+        if (details.accommodationStars) {
+            lines.push(`<p><i class="fa-solid fa-hotel"></i> ${escapeTripHTML(details.accommodationStars)}-star accommodation classification <span class="live-place-detail-note">(not a guest review rating)</span></p>`);
+        }
+        if (details.rooms) lines.push(`<p><i class="fa-solid fa-door-open"></i> ${escapeTripHTML(details.rooms)} rooms</p>`);
+        if (details.beds) lines.push(`<p><i class="fa-solid fa-bed"></i> ${escapeTripHTML(details.beds)} beds</p>`);
+        return lines.length ? lines.join('') : '<p>There are no extra contact or opening-hour details listed for this place.</p>';
+    }
+
+    function renderLivePlacePanel(panel, state) {
+        const resultsEl = panel.querySelector('[data-live-place-results]');
+        const moreButton = panel.querySelector('[data-live-place-more]');
+        if (!resultsEl) return;
+
+        resultsEl.innerHTML = state.items.map(place => {
             const name = escapeTripHTML(place.name || 'Place');
             const address = escapeTripHTML(place.address || 'Address not listed');
             const type = escapeTripHTML(place.category || 'Place');
-            const currentHours = place.currentHours || {};
-            const regularHours = place.regularHours || {};
-            const hours = regularHours.weekdayDescriptions?.length
-                ? regularHours.weekdayDescriptions
-                : (currentHours.weekdayDescriptions || []);
-            const openState = currentHours.openNow === true
-                ? '<span class="live-place-open-state is-open"><i class="fa-solid fa-circle"></i> Open now</span>'
-                : currentHours.openNow === false
-                    ? '<span class="live-place-open-state is-closed"><i class="fa-solid fa-circle"></i> Closed now</span>'
-                    : '';
-            const hoursSummary = hours.length
-                ? '<p><i class="fa-regular fa-clock"></i> Opening hours listed below</p>'
-                : '<p><i class="fa-regular fa-clock"></i> Hours not listed</p>';
-            const hoursDetails = hours.length
-                ? `<details><summary>Full opening hours</summary><ul class="live-place-hours-list">${hours.map(line => `<li>${escapeTripHTML(line)}</li>`).join('')}</ul></details>`
-                : '';
-            const phone = String(place.phone || '').trim();
-            const tel = phone.replace(/[^+\d]/g, '');
-            const phoneLink = tel
-                ? `<a href="tel:${encodeURIComponent(tel)}"><i class="fa-solid fa-phone"></i> ${escapeTripHTML(phone)}</a>`
-                : '';
-            const website = safeLivePlaceUrl(place.website);
-            const websiteLink = website
-                ? `<a href="${escapeTripHTML(website)}" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-arrow-up-right-from-square"></i> Website</a>`
+            const distance = Number.isFinite(Number(place.distanceKm))
+                ? `<span class="live-place-distance"><i class="fa-solid fa-location-arrow"></i> ${Number(place.distanceKm).toFixed(1)} km away</span>`
                 : '';
             const mapsUrl = safeLivePlaceUrl(place.mapsUrl);
             const mapsLink = mapsUrl
-                ? `<a href="${escapeTripHTML(mapsUrl)}" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-map-location-dot"></i> OpenStreetMap</a>`
+                ? `<a href="${escapeTripHTML(mapsUrl)}" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-map-location-dot"></i> Map</a>`
+                : '';
+            const hasPlaceId = typeof place.placeId === 'string' && place.placeId.length > 0;
+            const detailButton = hasPlaceId
+                ? `<button type="button" class="live-place-detail-toggle" data-place-details="${escapeTripHTML(place.placeId)}" aria-expanded="${place.detailsOpen ? 'true' : 'false'}">${place.detailsLoading ? '<i class="fa-solid fa-spinner fa-spin"></i> Loading details' : place.detailsOpen ? 'Hide details' : 'View place details'}</button>`
+                : '';
+            const detailsPanel = hasPlaceId
+                ? `<div class="live-place-details ${place.detailsOpen ? '' : 'hidden'}" data-place-details-for="${escapeTripHTML(place.placeId)}">${place.detailsLoading ? '<p>Loading details…</p>' : detailsMarkup(place)}</div>`
                 : '';
 
             return `
                 <article class="live-place-card">
-                    <span class="live-place-category-label">${type}</span>
+                    <div class="live-place-card-topline"><span class="live-place-category-label">${type}</span>${distance}</div>
                     <h4>${name}</h4>
-                    ${openState ? `<div class="live-place-card-meta">${openState}</div>` : ''}
                     <p><i class="fa-solid fa-location-dot"></i> ${address}</p>
-                    ${hoursSummary}
-                    ${hoursDetails}
-                    ${phoneLink ? `<p><i class="fa-solid fa-phone"></i> ${phoneLink}</p>` : ''}
-                    <div class="live-place-actions">${websiteLink}${mapsLink}</div>
+                    ${detailsPanel}
+                    <div class="live-place-actions">${detailButton}${mapsLink}</div>
                 </article>`;
         }).join('');
 
-        if (livePlaceItems.length) {
-            setLivePlaceStatus(`Showing ${livePlaceItems.length} OpenStreetMap suggestions. Hours and contact details appear when local contributors have added them.`);
-        } else if (livePlaceItems.length === 0 && livePlaceStatus?.dataset.searchComplete === 'true') {
-            setLivePlaceStatus('No suggestions were found for this category. Try another category or nearby city.');
+        if (moreButton) {
+            moreButton.classList.toggle('hidden', !state.hasMore);
+            moreButton.disabled = state.loading;
+        }
+        if (state.items.length) {
+            const city = state.city || 'this city';
+            setLivePlaceStatus(panel, `Showing ${state.items.length} live suggestions near ${city}. Open a listing for any available hours and contact details.`);
+        } else if (state.searchComplete) {
+            setLivePlaceStatus(panel, 'No places were found in this area for this category. Try another category or city.');
         }
     }
 
-    async function searchLivePlaces() {
-        const city = destCitySelect?.value || '';
-        const state = destStateSelect?.value || '';
-        if (!city || !state) {
-            setLivePlaceStatus('Choose a destination city to see free place suggestions.');
+    function livePlaceControls(panel) {
+        if (panel.dataset.livePlaceScope === 'planner') {
+            return { stateSelect: destStateSelect, citySelect: destCitySelect };
+        }
+        return {
+            stateSelect: panel.querySelector('[data-live-place-state]'),
+            citySelect: panel.querySelector('[data-live-place-city]')
+        };
+    }
+
+    async function fetchLivePlaceDetails(panel, state, place) {
+        if (!place || place.detailsLoading) return;
+        place.detailsOpen = !place.detailsOpen;
+        if (place.details) {
+            renderLivePlacePanel(panel, state);
             return;
         }
-        const coords = findCityCoords(state, city);
+        place.detailsLoading = true;
+        renderLivePlacePanel(panel, state);
+        try {
+            const response = await fetch('/api/places/search', {
+                method: 'POST',
+                credentials: 'same-origin',
+                cache: 'no-store',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: 'details', placeId: place.placeId })
+            });
+            const data = await response.json().catch(() => ({}));
+            if (!response.ok) throw new Error(data.message || 'Place details are temporarily unavailable.');
+            place.details = data.details || {};
+        } catch (error) {
+            place.detailsError = error.message || 'Place details are temporarily unavailable.';
+        } finally {
+            place.detailsLoading = false;
+            renderLivePlacePanel(panel, state);
+            if (place.detailsError) setLivePlaceStatus(panel, place.detailsError, true);
+        }
+    }
+
+    async function searchLivePlacePanel(panel, state, { append = false } = {}) {
+        const { stateSelect, citySelect } = livePlaceControls(panel);
+        const city = citySelect?.value || '';
+        const region = stateSelect?.value || '';
+        const searchButton = panel.querySelector('[data-live-place-search]');
+        if (!city || !region) {
+            setLivePlaceStatus(panel, 'Choose a state and city to see live local suggestions.');
+            return;
+        }
+        const coords = findCityCoords(region, city);
         if (!coords || !Number.isFinite(Number(coords.lat)) || !Number.isFinite(Number(coords.lon))) {
-            setLivePlaceStatus('Map coordinates are not available for this city yet.', true);
+            setLivePlaceStatus(panel, 'Map coordinates are not available for this city yet.', true);
             return;
         }
 
-        livePlaceItems = [];
-        if (livePlaceResultsEl) livePlaceResultsEl.innerHTML = '';
-        if (livePlaceStatus) delete livePlaceStatus.dataset.searchComplete;
-
-        const requestVersion = ++livePlaceRequestVersion;
-        setLivePlaceStatus(`Searching free map data for ${livePlaceCategory} in ${city}...`);
-        if (livePlaceSearchBtn) livePlaceSearchBtn.disabled = true;
+        if (!append) {
+            state.items = [];
+            state.offset = 0;
+            state.hasMore = false;
+            state.city = city;
+            state.state = region;
+            state.searchComplete = false;
+            panel.querySelector('[data-live-place-results]')?.replaceChildren();
+        }
+        const requestVersion = ++state.requestVersion;
+        state.loading = true;
+        if (searchButton) searchButton.disabled = true;
+        setLivePlaceStatus(panel, `${append ? 'Loading more' : 'Finding'} ${state.category} around ${city}…`);
+        renderLivePlacePanel(panel, state);
 
         try {
             const response = await fetch('/api/places/search', {
@@ -1706,66 +1777,121 @@ document.addEventListener('DOMContentLoaded', () => {
                 credentials: 'same-origin',
                 cache: 'no-store',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ city, state, category: livePlaceCategory, lat: coords.lat, lon: coords.lon })
+                body: JSON.stringify({
+                    city,
+                    state: region,
+                    category: state.category,
+                    lat: coords.lat,
+                    lon: coords.lon,
+                    offset: append ? state.offset : 0
+                })
             });
             const data = await response.json().catch(() => ({}));
-            if (requestVersion !== livePlaceRequestVersion) return;
+            if (requestVersion !== state.requestVersion) return;
             if (!response.ok) {
-                const message = data.message || 'Live suggestions are temporarily unavailable. Please try again.';
-                setLivePlaceStatus(message, true);
+                setLivePlaceStatus(panel, data.message || 'Live suggestions are temporarily unavailable. Please try again.', true);
                 return;
             }
-
-            livePlaceItems = Array.isArray(data.places) ? data.places : [];
-            if (livePlaceStatus) livePlaceStatus.dataset.searchComplete = 'true';
-            renderLivePlaceResults();
+            const incoming = Array.isArray(data.places) ? data.places : [];
+            if (append) {
+                const seen = new Set(state.items.map(place => place.placeId));
+                state.items.push(...incoming.filter(place => !seen.has(place.placeId)));
+            } else {
+                state.items = incoming;
+            }
+            state.offset = Number.isInteger(data.nextOffset) ? data.nextOffset : state.items.length;
+            state.hasMore = data.hasMore === true;
+            state.searchComplete = true;
+            renderLivePlacePanel(panel, state);
         } catch {
-            if (requestVersion === livePlaceRequestVersion) {
-                setLivePlaceStatus('Could not reach the free place search. Check your connection and try again.', true);
+            if (requestVersion === state.requestVersion) {
+                setLivePlaceStatus(panel, 'Could not reach the live place service. Check your connection and try again.', true);
             }
         } finally {
-            if (requestVersion === livePlaceRequestVersion) {
-                if (livePlaceSearchBtn) livePlaceSearchBtn.disabled = false;
+            if (requestVersion === state.requestVersion) {
+                state.loading = false;
+                if (searchButton) searchButton.disabled = false;
+                renderLivePlacePanel(panel, state);
             }
         }
     }
 
-    function updateLivePlaceDestination() {
-        const city = destCitySelect?.value || '';
-        const state = destStateSelect?.value || '';
-        if (livePlaceCityLabel) livePlaceCityLabel.textContent = city || 'your destination';
-        if (livePlaceSearchBtn) livePlaceSearchBtn.disabled = !city || !state;
-        if (!city || !state) {
-            livePlaceRequestVersion += 1;
-            livePlaceItems = [];
-            if (livePlaceResultsEl) livePlaceResultsEl.innerHTML = '';
-            setLivePlaceStatus('Choose a destination city to see free place suggestions.');
-            return;
-        }
-        searchLivePlaces();
-    }
+    livePlacePanels.forEach(panel => {
+        const controls = livePlaceControls(panel);
+        const searchButton = panel.querySelector('[data-live-place-search]');
+        const cityLabel = panel.querySelector('[data-live-place-city-label]');
+        const status = panel.querySelector('[data-live-place-status]');
+        const state = {
+            category: 'sightseeing',
+            items: [],
+            offset: 0,
+            hasMore: false,
+            loading: false,
+            searchComplete: false,
+            requestVersion: 0,
+            city: '',
+            state: ''
+        };
+        if (status) status.dataset.searchComplete = 'false';
+        if (searchButton) searchButton.disabled = true;
 
-    livePlaceCategoryButtons.forEach(button => {
-        button.addEventListener('click', () => {
-            livePlaceCategory = button.dataset.livePlaceCategory || 'sightseeing';
-            livePlaceCategoryButtons.forEach(tab => {
-                const active = tab === button;
-                tab.classList.toggle('active', active);
-                tab.setAttribute('aria-pressed', active ? 'true' : 'false');
+        controls.stateSelect?.addEventListener('change', () => {
+            state.requestVersion += 1;
+            state.loading = false;
+            state.items = [];
+            state.offset = 0;
+            state.hasMore = false;
+            state.searchComplete = false;
+            state.city = '';
+            state.state = '';
+            if (cityLabel) cityLabel.textContent = 'your chosen city';
+            panel.querySelector('[data-live-place-results]')?.replaceChildren();
+            panel.querySelector('[data-live-place-more]')?.classList.add('hidden');
+            if (searchButton) searchButton.disabled = true;
+            setLivePlaceStatus(panel, 'Choose a city to see live local suggestions.');
+        });
+
+        controls.citySelect?.addEventListener('change', () => {
+            const city = controls.citySelect.value || '';
+            if (cityLabel) cityLabel.textContent = city || 'your chosen city';
+            if (searchButton) searchButton.disabled = !city || !controls.stateSelect?.value;
+            if (city && controls.stateSelect?.value) searchLivePlacePanel(panel, state);
+            else {
+                state.requestVersion += 1;
+                state.loading = false;
+                state.items = [];
+                state.offset = 0;
+                state.hasMore = false;
+                state.searchComplete = false;
+                state.city = '';
+                state.state = '';
+                panel.querySelector('[data-live-place-results]')?.replaceChildren();
+                panel.querySelector('[data-live-place-more]')?.classList.add('hidden');
+                setLivePlaceStatus(panel, 'Choose a city to see live local suggestions.');
+            }
+        });
+
+        panel.querySelectorAll('[data-live-place-category]').forEach(button => {
+            button.addEventListener('click', () => {
+                state.category = button.dataset.livePlaceCategory || 'sightseeing';
+                panel.querySelectorAll('[data-live-place-category]').forEach(tab => {
+                    const active = tab === button;
+                    tab.classList.toggle('active', active);
+                    tab.setAttribute('aria-pressed', active ? 'true' : 'false');
+                });
+                if (controls.citySelect?.value && controls.stateSelect?.value) searchLivePlacePanel(panel, state);
             });
-            if (destCitySelect?.value && destStateSelect?.value) searchLivePlaces();
+        });
+
+        searchButton?.addEventListener('click', () => searchLivePlacePanel(panel, state));
+        panel.querySelector('[data-live-place-more]')?.addEventListener('click', () => searchLivePlacePanel(panel, state, { append: true }));
+        panel.querySelector('[data-live-place-results]')?.addEventListener('click', event => {
+            const button = event.target.closest('[data-place-details]');
+            if (!button) return;
+            const place = state.items.find(item => item.placeId === button.dataset.placeDetails);
+            if (place) fetchLivePlaceDetails(panel, state, place);
         });
     });
-    livePlaceSearchBtn?.addEventListener('click', () => searchLivePlaces());
-    destStateSelect?.addEventListener('change', () => {
-        livePlaceRequestVersion += 1;
-        livePlaceItems = [];
-        if (livePlaceCityLabel) livePlaceCityLabel.textContent = 'your destination';
-        if (livePlaceResultsEl) livePlaceResultsEl.innerHTML = '';
-        if (livePlaceSearchBtn) livePlaceSearchBtn.disabled = true;
-        setLivePlaceStatus('Choose a destination city to see free place suggestions.');
-    });
-    destCitySelect?.addEventListener('change', updateLivePlaceDestination);
 
     if (tripForm) {
         tripForm.addEventListener('submit', (e) => {
