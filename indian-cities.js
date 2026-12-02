@@ -1,5 +1,22 @@
-// Comprehensive Indian States, Major Districts & Cities with Coordinates
+// Comprehensive All-India States, Union Territories, Districts & Cities with Coordinates
 const INDIAN_LOCATIONS = {
+  "Andaman and Nicobar Islands": [
+    {
+      "name": "Port Blair",
+      "lat": 11.6234,
+      "lon": 92.7265
+    },
+    {
+      "name": "Havelock Island (Swaraj Dweep)",
+      "lat": 11.9761,
+      "lon": 92.9876
+    },
+    {
+      "name": "Neil Island (Shaheed Dweep)",
+      "lat": 11.8333,
+      "lon": 93.05
+    }
+  ],
   "Andhra Pradesh": [
     {
       "name": "Visakhapatnam",
@@ -50,6 +67,46 @@ const INDIAN_LOCATIONS = {
       "name": "Srisailam",
       "lat": 16.0728,
       "lon": 78.8687
+    },
+    {
+      "name": "Kakinada",
+      "lat": 16.9891,
+      "lon": 82.2475
+    },
+    {
+      "name": "Ongole",
+      "lat": 15.5057,
+      "lon": 80.0499
+    },
+    {
+      "name": "Eluru",
+      "lat": 16.7107,
+      "lon": 81.0952
+    },
+    {
+      "name": "Vizianagaram",
+      "lat": 18.1067,
+      "lon": 83.3956
+    },
+    {
+      "name": "Srikakulam",
+      "lat": 18.2949,
+      "lon": 83.8938
+    },
+    {
+      "name": "Chittoor",
+      "lat": 13.2172,
+      "lon": 79.1003
+    },
+    {
+      "name": "Araku Valley",
+      "lat": 18.3273,
+      "lon": 82.8775
+    },
+    {
+      "name": "Machilipatnam",
+      "lat": 16.1875,
+      "lon": 81.1389
     }
   ],
   "Arunachal Pradesh": [
@@ -77,6 +134,21 @@ const INDIAN_LOCATIONS = {
       "name": "Bomdila",
       "lat": 27.2645,
       "lon": 92.4159
+    },
+    {
+      "name": "Roing",
+      "lat": 28.1419,
+      "lon": 95.835
+    },
+    {
+      "name": "Tezu",
+      "lat": 27.9167,
+      "lon": 96.1667
+    },
+    {
+      "name": "Along (Aalo)",
+      "lat": 28.1667,
+      "lon": 94.7667
     }
   ],
   "Assam": [
@@ -114,6 +186,16 @@ const INDIAN_LOCATIONS = {
       "name": "Majuli",
       "lat": 26.95,
       "lon": 94.2167
+    },
+    {
+      "name": "Tinsukia",
+      "lat": 27.4922,
+      "lon": 95.3468
+    },
+    {
+      "name": "Nagaon",
+      "lat": 26.348,
+      "lon": 92.6838
     }
   ],
   "Bihar": [
@@ -151,6 +233,33 @@ const INDIAN_LOCATIONS = {
       "name": "Rajgir",
       "lat": 25.03,
       "lon": 85.42
+    },
+    {
+      "name": "Darbhanga",
+      "lat": 26.1542,
+      "lon": 85.8918
+    },
+    {
+      "name": "Purnia",
+      "lat": 25.7771,
+      "lon": 87.4753
+    },
+    {
+      "name": "Begusarai",
+      "lat": 25.4182,
+      "lon": 86.1272
+    },
+    {
+      "name": "Sasaram",
+      "lat": 24.949,
+      "lon": 84.0314
+    }
+  ],
+  "Chandigarh": [
+    {
+      "name": "Chandigarh",
+      "lat": 30.7333,
+      "lon": 76.7794
     }
   ],
   "Chhattisgarh": [
@@ -178,6 +287,80 @@ const INDIAN_LOCATIONS = {
       "name": "Bastar",
       "lat": 19.3667,
       "lon": 81.95
+    },
+    {
+      "name": "Korba",
+      "lat": 22.3595,
+      "lon": 82.7501
+    },
+    {
+      "name": "Durg",
+      "lat": 21.1904,
+      "lon": 81.2849
+    },
+    {
+      "name": "Chitrakote",
+      "lat": 19.2072,
+      "lon": 81.7002
+    }
+  ],
+  "Dadra and Nagar Haveli and Daman and Diu": [
+    {
+      "name": "Daman",
+      "lat": 20.4283,
+      "lon": 72.8397
+    },
+    {
+      "name": "Diu",
+      "lat": 20.7144,
+      "lon": 70.9874
+    },
+    {
+      "name": "Silvassa",
+      "lat": 20.2739,
+      "lon": 73.0192
+    },
+    {
+      "name": "Dadra",
+      "lat": 20.3204,
+      "lon": 72.9718
+    }
+  ],
+  "Delhi (NCT)": [
+    {
+      "name": "New Delhi",
+      "lat": 28.6139,
+      "lon": 77.209
+    },
+    {
+      "name": "Old Delhi (Chandni Chowk)",
+      "lat": 28.6506,
+      "lon": 77.2303
+    },
+    {
+      "name": "South Delhi",
+      "lat": 28.5402,
+      "lon": 77.2155
+    },
+    {
+      "name": "Dwarka (Delhi)",
+      "lat": 28.5921,
+      "lon": 77.046
+    },
+    {
+      "name": "Dwarka",
+      "lat": 28.5921,
+      "lon": 77.046
+    },
+    {
+      "name": "Rohini",
+      "lat": 28.7495,
+      "lon": 77.0565
+    },
+    {
+      "name": "Saket",
+      "lat": 28.5245,
+      "lon": 77.2066
     }
   ],
   "Goa": [
@@ -210,6 +393,16 @@ const INDIAN_LOCATIONS = {
       "name": "Anjuna",
       "lat": 15.5733,
       "lon": 73.741
+    },
+    {
+      "name": "Palolem",
+      "lat": 15.01,
+      "lon": 74.0232
+    },
+    {
+      "name": "Mapusa",
+      "lat": 15.5915,
+      "lon": 73.809
     }
   ],
   "Gujarat": [
@@ -267,6 +460,31 @@ const INDIAN_LOCATIONS = {
       "name": "Kevadia (Statue of Unity)",
       "lat": 21.838,
       "lon": 73.7191
+    },
+    {
+      "name": "Jamnagar",
+      "lat": 22.4707,
+      "lon": 70.0577
+    },
+    {
+      "name": "Junagadh",
+      "lat": 21.5222,
+      "lon": 70.4579
+    },
+    {
+      "name": "Anand",
+      "lat": 22.5645,
+      "lon": 72.9289
+    },
+    {
+      "name": "Bharuch",
+      "lat": 21.7051,
+      "lon": 72.9959
+    },
+    {
+      "name": "Porbandar",
+      "lat": 21.6417,
+      "lon": 69.6293
     }
   ],
   "Haryana": [
@@ -299,6 +517,21 @@ const INDIAN_LOCATIONS = {
       "name": "Karnal",
       "lat": 29.6857,
       "lon": 76.9905
+    },
+    {
+      "name": "Hisar",
+      "lat": 29.1492,
+      "lon": 75.7217
+    },
+    {
+      "name": "Rohtak",
+      "lat": 28.8955,
+      "lon": 76.6066
+    },
+    {
+      "name": "Sonipat",
+      "lat": 28.9931,
+      "lon": 77.0151
     }
   ],
   "Himachal Pradesh": [
@@ -341,6 +574,83 @@ const INDIAN_LOCATIONS = {
       "name": "Kasol",
       "lat": 32.01,
       "lon": 77.315
+    },
+    {
+      "name": "Kangra",
+      "lat": 32.0998,
+      "lon": 76.2691
+    },
+    {
+      "name": "Chamba",
+      "lat": 32.5534,
+      "lon": 76.1258
+    },
+    {
+      "name": "Solan",
+      "lat": 30.9045,
+      "lon": 77.0967
+    },
+    {
+      "name": "Mandi",
+      "lat": 31.7087,
+      "lon": 76.9318
+    },
+    {
+      "name": "Palampur",
+      "lat": 32.1109,
+      "lon": 76.5363
+    }
+  ],
+  "Jammu and Kashmir": [
+    {
+      "name": "Srinagar",
+      "lat": 34.0837,
+      "lon": 74.7973
+    },
+    {
+      "name": "Jammu",
+      "lat": 32.7266,
+      "lon": 74.857
+    },
+    {
+      "name": "Gulmarg",
+      "lat": 34.0484,
+      "lon": 74.3805
+    },
+    {
+      "name": "Pahalgam",
+      "lat": 34.0167,
+      "lon": 75.3167
+    },
+    {
+      "name": "Sonamarg",
+      "lat": 34.3167,
+      "lon": 75.3
+    },
+    {
+      "name": "Patnitop",
+      "lat": 33.0833,
+      "lon": 75.3333
+    },
+    {
+      "name": "Anantnag",
+      "lat": 33.7311,
+      "lon": 75.1487
+    },
+    {
+      "name": "Baramulla",
+      "lat": 34.209,
+      "lon": 74.3429
+    },
+    {
+      "name": "Udhampur",
+      "lat": 32.916,
+      "lon": 75.1416
+    },
+    {
+      "name": "Kathua",
+      "lat": 32.3865,
+      "lon": 75.5173
     }
   ],
   "Jharkhand": [
@@ -368,6 +678,16 @@ const INDIAN_LOCATIONS = {
       "name": "Bokaro",
       "lat": 23.6693,
       "lon": 86.1511
+    },
+    {
+      "name": "Hazaribagh",
+      "lat": 23.9925,
+      "lon": 85.3637
+    },
+    {
+      "name": "Giridih",
+      "lat": 24.1913,
+      "lon": 86.2995
     }
   ],
   "Karnataka": [
@@ -420,6 +740,51 @@ const INDIAN_LOCATIONS = {
       "name": "Belagavi",
       "lat": 15.8497,
       "lon": 74.4977
+    },
+    {
+      "name": "Ballari",
+      "lat": 15.1394,
+      "lon": 76.9214
+    },
+    {
+      "name": "Davanagere",
+      "lat": 14.4644,
+      "lon": 75.9218
+    },
+    {
+      "name": "Kalaburagi",
+      "lat": 17.3297,
+      "lon": 76.8343
+    },
+    {
+      "name": "Shivamogga",
+      "lat": 13.9299,
+      "lon": 75.5681
+    },
+    {
+      "name": "Tumakuru",
+      "lat": 13.3379,
+      "lon": 77.1173
+    },
+    {
+      "name": "Hassan",
+      "lat": 13.0033,
+      "lon": 76.1004
+    },
+    {
+      "name": "Chikkamagaluru",
+      "lat": 13.3161,
+      "lon": 75.772
+    },
+    {
+      "name": "Bidar",
+      "lat": 17.9104,
+      "lon": 77.5199
+    },
+    {
+      "name": "Karwar",
+      "lat": 14.8185,
+      "lon": 74.1416
     }
   ],
   "Kerala": [
@@ -472,6 +837,95 @@ const INDIAN_LOCATIONS = {
       "name": "Kumarakom",
       "lat": 9.6176,
       "lon": 76.4301
+    },
+    {
+      "name": "Thrissur",
+      "lat": 10.5276,
+      "lon": 76.2144
+    },
+    {
+      "name": "Kollam",
+      "lat": 8.8932,
+      "lon": 76.6141
+    },
+    {
+      "name": "Kannur",
+      "lat": 11.8745,
+      "lon": 75.3704
+    },
+    {
+      "name": "Palakkad",
+      "lat": 10.7867,
+      "lon": 76.6548
+    },
+    {
+      "name": "Kottayam",
+      "lat": 9.5916,
+      "lon": 76.5222
+    },
+    {
+      "name": "Kasaragod",
+      "lat": 12.4996,
+      "lon": 74.9869
+    },
+    {
+      "name": "Malappuram",
+      "lat": 11.051,
+      "lon": 76.0711
+    }
+  ],
+  "Ladakh": [
+    {
+      "name": "Leh",
+      "lat": 34.1526,
+      "lon": 77.5771
+    },
+    {
+      "name": "Kargil",
+      "lat": 34.5539,
+      "lon": 76.131
+    },
+    {
+      "name": "Nubra Valley (Diskit)",
+      "lat": 34.5428,
+      "lon": 77.562
+    },
+    {
+      "name": "Pangong Tso",
+      "lat": 33.7595,
+      "lon": 78.6674
+    },
+    {
+      "name": "Zanskar",
+      "lat": 33.4833,
+      "lon": 76.8833
+    },
+    {
+      "name": "Diskit",
+      "lat": 34.5425,
+      "lon": 77.5494
+    }
+  ],
+  "Lakshadweep": [
+    {
+      "name": "Kavaratti",
+      "lat": 10.5669,
+      "lon": 72.6417
+    },
+    {
+      "name": "Agatti Island",
+      "lat": 10.8568,
+      "lon": 72.1945
+    },
+    {
+      "name": "Bangaram Atoll",
+      "lat": 10.941,
+      "lon": 72.2889
+    },
+    {
+      "name": "Minicoy Island",
+      "lat": 8.2828,
+      "lon": 73.0504
     }
   ],
   "Madhya Pradesh": [
@@ -519,6 +973,36 @@ const INDIAN_LOCATIONS = {
       "name": "Kanha National Park",
       "lat": 22.3345,
       "lon": 80.6115
+    },
+    {
+      "name": "Rewa",
+      "lat": 24.5362,
+      "lon": 81.3037
+    },
+    {
+      "name": "Sagar",
+      "lat": 23.8388,
+      "lon": 78.7378
+    },
+    {
+      "name": "Satna",
+      "lat": 24.6005,
+      "lon": 80.8322
+    },
+    {
+      "name": "Ratlam",
+      "lat": 23.3315,
+      "lon": 75.0367
+    },
+    {
+      "name": "Dewas",
+      "lat": 22.9676,
+      "lon": 76.0534
+    },
+    {
+      "name": "Mandu",
+      "lat": 22.3645,
+      "lon": 75.4024
     }
   ],
   "Maharashtra": [
@@ -576,6 +1060,56 @@ const INDIAN_LOCATIONS = {
       "name": "Ratnagiri",
       "lat": 16.9902,
       "lon": 73.312
+    },
+    {
+      "name": "Thane",
+      "lat": 19.2183,
+      "lon": 72.9781
+    },
+    {
+      "name": "Navi Mumbai",
+      "lat": 19.033,
+      "lon": 73.0297
+    },
+    {
+      "name": "Solapur",
+      "lat": 17.6599,
+      "lon": 75.9064
+    },
+    {
+      "name": "Satara",
+      "lat": 17.6805,
+      "lon": 74.0183
+    },
+    {
+      "name": "Sangli",
+      "lat": 16.8524,
+      "lon": 74.5815
+    },
+    {
+      "name": "Jalgaon",
+      "lat": 21.0077,
+      "lon": 75.5626
+    },
+    {
+      "name": "Amravati",
+      "lat": 20.932,
+      "lon": 77.7523
+    },
+    {
+      "name": "Nanded",
+      "lat": 19.1383,
+      "lon": 77.321
+    },
+    {
+      "name": "Panchgani",
+      "lat": 17.924,
+      "lon": 73.7977
+    },
+    {
+      "name": "Matheran",
+      "lat": 18.9866,
+      "lon": 73.2679
     }
   ],
   "Manipur": [
@@ -593,6 +1127,11 @@ const INDIAN_LOCATIONS = {
       "name": "Churachandpur",
       "lat": 24.3333,
       "lon": 93.6667
+    },
+    {
+      "name": "Thoubal",
+      "lat": 24.6333,
+      "lon": 94.0
     }
   ],
   "Meghalaya": [
@@ -615,6 +1154,11 @@ const INDIAN_LOCATIONS = {
       "name": "Mawlynnong",
       "lat": 25.2023,
       "lon": 91.9077
+    },
+    {
+      "name": "Jowai",
+      "lat": 25.4509,
+      "lon": 92.2089
     }
   ],
   "Mizoram": [
@@ -632,6 +1176,11 @@ const INDIAN_LOCATIONS = {
       "name": "Champhai",
       "lat": 23.4733,
       "lon": 93.3283
+    },
+    {
+      "name": "Kolasib",
+      "lat": 24.2246,
+      "lon": 92.6789
     }
   ],
   "Nagaland": [
@@ -686,6 +1235,53 @@ const INDIAN_LOCATIONS = {
       "name": "Chilika Lake",
       "lat": 19.7164,
       "lon": 85.3213
+    },
+    {
+      "name": "Sambalpur",
+      "lat": 21.4669,
+      "lon": 83.9812
+    },
+    {
+      "name": "Berhampur",
+      "lat": 19.315,
+      "lon": 84.7941
+    },
+    {
+      "name": "Balasore",
+      "lat": 21.4934,
+      "lon": 86.9135
+    },
+    {
+      "name": "Chilika",
+      "lat": 19.7179,
+      "lon": 85.3206
+    }
+  ],
+  "Puducherry": [
+    {
+      "name": "Puducherry (Pondicherry)",
+      "lat": 11.9416,
+      "lon": 79.8083
+    },
+    {
+      "name": "Auroville",
+      "lat": 12.007,
+      "lon": 79.8106
+    },
+    {
+      "name": "Karaikal",
+      "lat": 10.9254,
+      "lon": 79.838
+    },
+    {
+      "name": "Mahe",
+      "lat": 11.7011,
+      "lon": 75.5364
+    },
+    {
+      "name": "Yanam",
+      "lat": 16.7333,
+      "lon": 82.2167
     }
   ],
   "Punjab": [
@@ -713,6 +1309,16 @@ const INDIAN_LOCATIONS = {
       "name": "Bathinda",
       "lat": 30.211,
       "lon": 74.9455
+    },
+    {
+      "name": "Pathankot",
+      "lat": 32.2643,
+      "lon": 75.6421
+    },
+    {
+      "name": "Mohali",
+      "lat": 30.7046,
+      "lon": 76.7179
     }
   ],
   "Rajasthan": [
@@ -765,6 +1371,41 @@ const INDIAN_LOCATIONS = {
       "name": "Chittorgarh",
       "lat": 24.8887,
       "lon": 74.6269
+    },
+    {
+      "name": "Kota",
+      "lat": 25.2138,
+      "lon": 75.8648
+    },
+    {
+      "name": "Alwar",
+      "lat": 27.553,
+      "lon": 76.6346
+    },
+    {
+      "name": "Sikar",
+      "lat": 27.6094,
+      "lon": 75.1398
+    },
+    {
+      "name": "Bhilwara",
+      "lat": 25.3407,
+      "lon": 74.6313
+    },
+    {
+      "name": "Pali",
+      "lat": 25.7711,
+      "lon": 73.3234
+    },
+    {
+      "name": "Bharatpur",
+      "lat": 27.2152,
+      "lon": 77.503
+    },
+    {
+      "name": "Ranthambore",
+      "lat": 26.0173,
+      "lon": 76.5026
     }
   ],
   "Sikkim": [
@@ -787,6 +1428,16 @@ const INDIAN_LOCATIONS = {
       "name": "Lachung",
       "lat": 27.6891,
       "lon": 88.743
+    },
+    {
+      "name": "Ravangla",
+      "lat": 27.306,
+      "lon": 88.3638
+    },
+    {
+      "name": "Zuluk",
+      "lat": 27.2517,
+      "lon": 88.7847
     }
   ],
   "Tamil Nadu": [
@@ -844,6 +1495,41 @@ const INDIAN_LOCATIONS = {
       "name": "Thanjavur",
       "lat": 10.787,
       "lon": 79.1378
+    },
+    {
+      "name": "Tirunelveli",
+      "lat": 8.7139,
+      "lon": 77.7567
+    },
+    {
+      "name": "Erode",
+      "lat": 11.341,
+      "lon": 77.7172
+    },
+    {
+      "name": "Vellore",
+      "lat": 12.9165,
+      "lon": 79.1325
+    },
+    {
+      "name": "Thoothukudi",
+      "lat": 8.7642,
+      "lon": 78.1348
+    },
+    {
+      "name": "Dindigul",
+      "lat": 10.3624,
+      "lon": 77.9695
+    },
+    {
+      "name": "Pollachi",
+      "lat": 10.6609,
+      "lon": 77.0048
+    },
+    {
+      "name": "Yercaud",
+      "lat": 11.7748,
+      "lon": 78.2097
     }
   ],
   "Telangana": [
@@ -871,6 +1557,16 @@ const INDIAN_LOCATIONS = {
       "name": "Khammam",
       "lat": 17.2473,
       "lon": 80.1514
+    },
+    {
+      "name": "Nalgonda",
+      "lat": 17.0575,
+      "lon": 79.269
+    },
+    {
+      "name": "Mahabubnagar",
+      "lat": 16.7488,
+      "lon": 78.0035
     }
   ],
   "Tripura": [
@@ -888,6 +1584,16 @@ const INDIAN_LOCATIONS = {
       "name": "Unakoti",
       "lat": 24.3167,
       "lon": 92.0167
+    },
+    {
+      "name": "Dharmanagar",
+      "lat": 24.3746,
+      "lon": 92.1695
+    },
+    {
+      "name": "Kailashahar",
+      "lat": 24.3318,
+      "lon": 92.008
     }
   ],
   "Uttar Pradesh": [
@@ -940,6 +1646,36 @@ const INDIAN_LOCATIONS = {
       "name": "Jhansi",
       "lat": 25.4484,
       "lon": 78.5685
+    },
+    {
+      "name": "Ghaziabad",
+      "lat": 28.6692,
+      "lon": 77.4538
+    },
+    {
+      "name": "Bareilly",
+      "lat": 28.367,
+      "lon": 79.4304
+    },
+    {
+      "name": "Aligarh",
+      "lat": 27.8974,
+      "lon": 78.088
+    },
+    {
+      "name": "Moradabad",
+      "lat": 28.8386,
+      "lon": 78.7733
+    },
+    {
+      "name": "Gorakhpur",
+      "lat": 26.7606,
+      "lon": 83.3732
+    },
+    {
+      "name": "Sarnath",
+      "lat": 25.3762,
+      "lon": 83.0227
     }
   ],
   "Uttarakhand": [
@@ -987,6 +1723,36 @@ const INDIAN_LOCATIONS = {
       "name": "Kedarnath",
       "lat": 30.7352,
       "lon": 79.0669
+    },
+    {
+      "name": "Haldwani",
+      "lat": 29.2183,
+      "lon": 79.513
+    },
+    {
+      "name": "Roorkee",
+      "lat": 29.8543,
+      "lon": 77.888
+    },
+    {
+      "name": "Rudrapur",
+      "lat": 28.9875,
+      "lon": 79.4141
+    },
+    {
+      "name": "Almora",
+      "lat": 29.5892,
+      "lon": 79.6467
+    },
+    {
+      "name": "Pithoragarh",
+      "lat": 29.5829,
+      "lon": 80.2182
+    },
+    {
+      "name": "Ranikhet",
+      "lat": 29.6434,
+      "lon": 79.4322
     }
   ],
   "West Bengal": [
@@ -1029,135 +1795,26 @@ const INDIAN_LOCATIONS = {
       "name": "Kalimpong",
       "lat": 27.0667,
       "lon": 88.4667
-    }
-  ],
-  "Delhi (NCT)": [
-    {
-      "name": "New Delhi",
-      "lat": 28.6139,
-      "lon": 77.209
     },
     {
-      "name": "Old Delhi (Chandni Chowk)",
-      "lat": 28.6506,
-      "lon": 77.2303
+      "name": "Howrah",
+      "lat": 22.5958,
+      "lon": 88.2636
     },
     {
-      "name": "South Delhi",
-      "lat": 28.5402,
-      "lon": 77.2155
+      "name": "Santiniketan",
+      "lat": 23.678,
+      "lon": 87.685
     },
     {
-      "name": "Dwarka (Delhi)",
-      "lat": 28.5921,
-      "lon": 77.046
-    }
-  ],
-  "Jammu and Kashmir": [
-    {
-      "name": "Srinagar",
-      "lat": 34.0837,
-      "lon": 74.7973
+      "name": "Mandarmani",
+      "lat": 21.6626,
+      "lon": 87.7037
     },
     {
-      "name": "Jammu",
-      "lat": 32.7266,
-      "lon": 74.857
-    },
-    {
-      "name": "Gulmarg",
-      "lat": 34.0484,
-      "lon": 74.3805
-    },
-    {
-      "name": "Pahalgam",
-      "lat": 34.0167,
-      "lon": 75.3167
-    },
-    {
-      "name": "Sonamarg",
-      "lat": 34.3167,
-      "lon": 75.3
-    },
-    {
-      "name": "Patnitop",
-      "lat": 33.0833,
-      "lon": 75.3333
-    }
-  ],
-  "Ladakh": [
-    {
-      "name": "Leh",
-      "lat": 34.1526,
-      "lon": 77.5771
-    },
-    {
-      "name": "Kargil",
-      "lat": 34.5539,
-      "lon": 76.131
-    },
-    {
-      "name": "Nubra Valley (Diskit)",
-      "lat": 34.5428,
-      "lon": 77.562
-    },
-    {
-      "name": "Pangong Tso",
-      "lat": 33.7595,
-      "lon": 78.6674
-    },
-    {
-      "name": "Zanskar",
-      "lat": 33.4833,
-      "lon": 76.8833
-    }
-  ],
-  "Andaman and Nicobar Islands": [
-    {
-      "name": "Port Blair",
-      "lat": 11.6234,
-      "lon": 92.7265
-    },
-    {
-      "name": "Havelock Island (Swaraj Dweep)",
-      "lat": 11.9761,
-      "lon": 92.9876
-    },
-    {
-      "name": "Neil Island (Shaheed Dweep)",
-      "lat": 11.8333,
-      "lon": 93.05
-    }
-  ],
-  "Chandigarh": [
-    {
-      "name": "Chandigarh",
-      "lat": 30.7333,
-      "lon": 76.7794
-    }
-  ],
-  "Puducherry": [
-    {
-      "name": "Puducherry (Pondicherry)",
-      "lat": 11.9416,
-      "lon": 79.8083
-    },
-    {
-      "name": "Auroville",
-      "lat": 12.007,
-      "lon": 79.8106
-    }
-  ],
-  "Daman and Diu": [
-    {
-      "name": "Daman",
-      "lat": 20.4283,
-      "lon": 72.8397
-    },
-    {
-      "name": "Diu",
-      "lat": 20.7144,
-      "lon": 70.9874
+      "name": "Cooch Behar",
+      "lat": 26.3452,
+      "lon": 89.4482
     }
   ]
 };

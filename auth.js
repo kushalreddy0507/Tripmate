@@ -166,7 +166,26 @@ function showToast(msg, type = 'success') {
     toast._timer = setTimeout(() => toast.classList.remove('show'), 4000);
 }
 
-// --- NAVBAR & HERO GREETING / AUTH DISPLAY ---
+// --- LIVE HERO SKY WALLPAPER ---
+function getSkyPeriod(date = new Date()) {
+    const hour = date.getHours();
+    if (hour >= 5 && hour < 12) return { skyPeriod: 'morning', skyLabel: 'Morning Sunrise Sky', skyIcon: '🌅' };
+    if (hour >= 12 && hour < 17) return { skyPeriod: 'afternoon', skyLabel: 'Bright Afternoon Sky', skyIcon: '☀️' };
+    if (hour >= 17 && hour < 20) return { skyPeriod: 'evening', skyLabel: 'Golden Sunset Sky', skyIcon: '🌇' };
+    return { skyPeriod: 'night', skyLabel: 'Starry Full Moon Night', skyIcon: '🌙' };
+}
+
+function applyHeroTimeWallpaper(date = new Date()) {
+    const heroSection = document.getElementById('home');
+    const { skyPeriod, skyLabel, skyIcon } = getSkyPeriod(date);
+    if (heroSection) {
+        heroSection.setAttribute('data-sky-period', skyPeriod);
+    }
+    return { skyPeriod, skyLabel, skyIcon };
+}
+window.applyHeroTimeWallpaper = applyHeroTimeWallpaper;
+
+// --- NAVBAR & TOP-LEFT GREETING / AUTH DISPLAY ---
 function updateNavAuth() {
     const loggedIn = isLoggedIn();
     const user = loadUser();
@@ -176,15 +195,21 @@ function updateNavAuth() {
     const userInitials = document.getElementById('user-initials');
     const profileTrigger = document.getElementById('user-profile-trigger');
 
-    const heroTagline = document.getElementById('hero-tagline');
-    const heroTitle = document.getElementById('hero-title');
+    const cornerGreetingTitle = document.getElementById('corner-greeting-title');
+    const cornerGreetingSub = document.getElementById('corner-greeting-sub');
+    const cornerGreetingIcon = document.getElementById('corner-greeting-icon');
     const heroUserStatus = document.getElementById('hero-user-status');
     const heroLocationBadge = document.getElementById('hero-location-badge');
 
+    const now = new Date();
+    const { greeting, emoji } = getTimeGreeting(now);
+    const timeStr = getFormattedTime(now);
+    const { skyLabel, skyIcon } = applyHeroTimeWallpaper(now);
+
+    if (cornerGreetingIcon) cornerGreetingIcon.textContent = skyIcon;
+
     if (loggedIn && user) {
         const firstName = getFirstName(user.name);
-        const { greeting, emoji } = getTimeGreeting();
-        const timeStr = getFormattedTime();
         const hasLocation = Boolean(user.city && user.state);
         const locationText = hasLocation ? `${user.city}, ${user.state} • ` : '';
 
@@ -196,12 +221,8 @@ function updateNavAuth() {
             profileTrigger.title = `${greeting}, ${user.name || firstName} • ${locationText}${timeStr} — Click to view profile`;
         }
 
-        if (heroTagline) {
-            heroTagline.textContent = `${emoji} ${greeting}, ${firstName}! • ${timeStr}`;
-        }
-        if (heroTitle) {
-            heroTitle.innerHTML = `${escapeHTML(greeting)}, <span>${escapeHTML(firstName)}!</span>`;
-        }
+        if (cornerGreetingTitle) cornerGreetingTitle.textContent = `${greeting}, ${firstName}!`;
+        if (cornerGreetingSub) cornerGreetingSub.textContent = `${timeStr} • ${skyLabel}`;
         if (heroUserStatus) heroUserStatus.classList.remove('hidden');
         if (heroLocationBadge) {
             heroLocationBadge.innerHTML = hasLocation
@@ -213,15 +234,14 @@ function updateNavAuth() {
         if (loggedOutArea) loggedOutArea.classList.remove('hidden');
         if (loggedInArea)  loggedInArea.classList.add('hidden');
 
-        if (heroTagline) heroTagline.textContent = '✨ Explore The World Seamlessly';
-        if (heroTitle) heroTitle.innerHTML = 'Welcome to <span>TripMate!</span>';
+        if (cornerGreetingTitle) cornerGreetingTitle.textContent = `${emoji} ${greeting}`;
+        if (cornerGreetingSub) cornerGreetingSub.textContent = `${timeStr} • ${skyLabel}`;
         if (heroUserStatus) heroUserStatus.classList.add('hidden');
     }
 
     // Keep profile modal greeting synced if open
     const profileModal = document.getElementById('profile-location-modal');
     if (loggedIn && user && profileModal && !profileModal.classList.contains('hidden')) {
-        const { greeting, emoji } = getTimeGreeting();
         const modalGreeting = document.getElementById('profile-modal-greeting');
         if (modalGreeting) {
             modalGreeting.textContent = `${emoji} ${greeting}, ${getFirstName(user.name)}!`;

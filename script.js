@@ -66,6 +66,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Filter State
     let activeFilters = {
         zone: 'all',
+        state: 'all',
         city: 'all',
         experience: 'all',   // 'all' | 'sightseeing' | 'party' | 'stays'
         category: 'all',     // heritage, spiritual, mountains, beaches, nature
@@ -90,9 +91,9 @@ document.addEventListener('DOMContentLoaded', () => {
             cityMap[p.city].count++;
         });
 
-        // Ensure Goa is highlighted prominently
         const sortedCities = Object.keys(cityMap).sort();
-        citySelect.innerHTML = '<option value="all">🌟 All Cities & Destinations Across India (218 Cities • 3,000+ Spots)</option>';
+        const totalStates = Object.keys(locationsData).length || 36;
+        citySelect.innerHTML = `<option value="all">🌟 All Cities Across India (${sortedCities.length} Cities • ${totalStates} States &amp; UTs)</option>`;
         sortedCities.forEach(city => {
             const opt = document.createElement('option');
             opt.value = city;
@@ -121,8 +122,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const ZONE_STATES_MAP = {
         'Northern': ['Delhi (NCT)', 'Delhi', 'Himachal Pradesh', 'Jammu and Kashmir', 'Ladakh', 'Punjab', 'Rajasthan', 'Haryana', 'Chandigarh'],
-        'Southern': ['Goa', 'Karnataka', 'Kerala', 'Tamil Nadu', 'Telangana', 'Andhra Pradesh', 'Puducherry'],
-        'Western': ['Maharashtra', 'Gujarat', 'Daman and Diu'],
+        'Southern': ['Goa', 'Karnataka', 'Kerala', 'Tamil Nadu', 'Telangana', 'Andhra Pradesh', 'Puducherry', 'Lakshadweep'],
+        'Western': ['Maharashtra', 'Gujarat', 'Daman and Diu', 'Dadra and Nagar Haveli and Daman and Diu'],
         'Central': ['Uttar Pradesh', 'Madhya Pradesh', 'Chhattisgarh', 'Uttarakhand'],
         'Eastern': ['West Bengal', 'Odisha', 'Bihar', 'Jharkhand', 'Sikkim', 'Andaman and Nicobar Islands'],
         'North Eastern': ['Assam', 'Meghalaya', 'Arunachal Pradesh', 'Manipur', 'Mizoram', 'Nagaland', 'Tripura']
@@ -132,6 +133,18 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!zone || zone === 'all') return true;
         const validStates = ZONE_STATES_MAP[zone] || [];
         return validStates.some(s => s.toLowerCase() === (stateName || '').toLowerCase());
+    }
+
+    function stateMatchesFilter(itemState, filterState) {
+        if (!filterState || filterState === 'all') return true;
+        const a = (itemState || '').toLowerCase();
+        const b = filterState.toLowerCase();
+        if (a === b) return true;
+        if ((a === 'delhi' && b === 'delhi (nct)') || (a === 'delhi (nct)' && b === 'delhi')) return true;
+        if ((a === 'daman and diu' && b === 'dadra and nagar haveli and daman and diu')
+            || (b === 'daman and diu' && a === 'dadra and nagar haveli and daman and diu')
+            || a.includes(b) || b.includes(a)) return true;
+        return false;
     }
 
     // Helper: matches budget
@@ -161,6 +174,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // 1. Filter Places with alias resilience
         let filteredPlaces = dataset.filter(place => {
             if (activeFilters.zone !== 'all' && place.zone !== activeFilters.zone) return false;
+            if (!stateMatchesFilter(place.state, activeFilters.state)) return false;
             if (isCitySpecific) {
                 const cLower = cityName.toLowerCase();
                 const pCity = place.city.toLowerCase();
@@ -204,6 +218,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // Filter Party spots
         let filteredParty = rawParty.filter(pt => {
             if (activeFilters.zone !== 'all' && !stateMatchesZone(pt.state, activeFilters.zone)) return false;
+            if (!stateMatchesFilter(pt.state, activeFilters.state)) return false;
             if (!matchesBudgetFilter(pt.cost_raw || 0)) return false;
             return matchesQuery(pt);
         });
@@ -211,6 +226,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // Filter Stays
         let filteredStays = rawStays.filter(st => {
             if (activeFilters.zone !== 'all' && !stateMatchesZone(st.state, activeFilters.zone)) return false;
+            if (!stateMatchesFilter(st.state, activeFilters.state)) return false;
             if (!matchesBudgetFilter(st.price_raw || 0)) return false;
             if (activeFilters.staySubType !== 'all' && st.sub_type !== activeFilters.staySubType) return false;
             return matchesQuery(st);
@@ -426,6 +442,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function resetAllFilters() {
         activeFilters = {
             zone: 'all',
+            state: 'all',
             city: 'all',
             experience: 'all',
             category: 'all',
@@ -439,6 +456,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (searchInput) searchInput.value = '';
         if (budgetSlider) budgetSlider.value = 25000;
         if (budgetValDisplay) budgetValDisplay.textContent = 'All Budgets (No Limit)';
+        document.getElementById('explore-search-suggestions')?.classList.add('hidden');
 
         expTabBtns.forEach(b => b.classList.toggle('active', b.getAttribute('data-exp') === 'all'));
         sightseeingPills.forEach(b => b.classList.toggle('active', b.getAttribute('data-filter') === 'all'));
@@ -449,21 +467,242 @@ document.addEventListener('DOMContentLoaded', () => {
         applyFiltering();
     }
 
+    // Smart Search Engine for Relatable Cities & States (36 States/UTs, 349 Cities)
+    function findRelatableLocations(rawQuery) {
+        const q = (rawQuery || '').trim().toLowerCase();
+        if (!q || !locationsData) return { states: [], cities: [], relatable: [] };
+
+        const allStates = Object.keys(locationsData).sort();
+        const matchingStates = allStates
+            .filter(st => st.toLowerCase().includes(q))
+            .slice(0, 5)
+            .map(st => ({ state: st, cities: (locationsData[st] || []).map(c => c.name) }));
+
+        const matchingCities = [];
+        allStates.forEach(st => {
+            (locationsData[st] || []).forEach(c => {
+                const cname = c.name;
+                const lower = cname.toLowerCase();
+                if (lower.includes(q) || st.toLowerCase().includes(q)) {
+                    matchingCities.push({ city: cname, state: st, startsWith: lower.startsWith(q) });
+                }
+            });
+        });
+        matchingCities.sort((a, b) => Number(b.startsWith) - Number(a.startsWith) || a.city.localeCompare(b.city));
+
+        const primaryState = matchingStates[0]?.state || matchingCities[0]?.state || '';
+        const matchedCitySet = new Set(matchingCities.slice(0, 8).map(x => `${x.city}|${x.state}`));
+        const relatable = [];
+        if (primaryState && locationsData[primaryState]) {
+            locationsData[primaryState].forEach(c => {
+                if (!matchedCitySet.has(`${c.name}|${primaryState}`) || matchingStates.length > 0) {
+                    relatable.push({ city: c.name, state: primaryState });
+                }
+            });
+        }
+        return {
+            states: matchingStates,
+            cities: matchingCities.slice(0, 8),
+            relatable: relatable.slice(0, 10),
+            primaryState
+        };
+    }
+
     // Event Listeners for Filters
     if (zoneFilter) zoneFilter.addEventListener('change', (e) => { activeFilters.zone = e.target.value; applyFiltering(); });
-    if (citySelect) citySelect.addEventListener('change', (e) => { activeFilters.city = e.target.value; applyFiltering(); });
+    if (citySelect) citySelect.addEventListener('change', (e) => {
+        activeFilters.city = e.target.value;
+        if (e.target.value !== 'all') activeFilters.state = 'all';
+        applyFiltering();
+    });
 
-    // Live Search
+    // Explore Live Search + Relatable Cities & States Suggestions
+    const exploreSuggestions = document.getElementById('explore-search-suggestions');
+    function renderExploreSuggestions(query) {
+        if (!exploreSuggestions) return;
+        const q = (query || '').trim();
+        if (!q) {
+            exploreSuggestions.classList.add('hidden');
+            exploreSuggestions.innerHTML = '';
+            return;
+        }
+        const { states, cities, relatable, primaryState } = findRelatableLocations(q);
+        if (!states.length && !cities.length) {
+            exploreSuggestions.classList.add('hidden');
+            exploreSuggestions.innerHTML = '';
+            return;
+        }
+
+        let html = '';
+        if (states.length) {
+            html += `<div class="search-sugg-group">Matching States &amp; UTs</div>`;
+            html += states.map(s => `
+                <button type="button" class="search-sugg-item" data-pick-state="${s.state.replace(/"/g, '&quot;')}">
+                    <span><i class="fa-solid fa-map" style="color:var(--primary-color);margin-right:0.4rem;"></i><strong>${s.state}</strong></span>
+                    <span class="search-sugg-sub">${s.cities.length} cities</span>
+                </button>
+            `).join('');
+        }
+        if (cities.length) {
+            html += `<div class="search-sugg-group">Matching Cities</div>`;
+            html += cities.map(c => `
+                <button type="button" class="search-sugg-item" data-pick-city="${c.city.replace(/"/g, '&quot;')}" data-pick-state-for-city="${c.state.replace(/"/g, '&quot;')}">
+                    <span><i class="fa-solid fa-location-dot" style="color:var(--primary-color);margin-right:0.4rem;"></i><strong>${c.city}</strong></span>
+                    <span class="search-sugg-sub">${c.state}</span>
+                </button>
+            `).join('');
+        }
+        if (relatable.length && primaryState) {
+            html += `<div class="search-sugg-group">Relatable Cities in ${primaryState}</div>`;
+            html += `<div class="search-sugg-chips">` + relatable.map(r => `
+                <button type="button" class="search-sugg-chip" data-pick-city="${r.city.replace(/"/g, '&quot;')}">${r.city}</button>
+            `).join('') + `</div>`;
+        }
+        exploreSuggestions.innerHTML = html;
+        exploreSuggestions.classList.remove('hidden');
+    }
+
     if (searchInput) {
         let debounceTimer;
         searchInput.addEventListener('input', (e) => {
+            const val = e.target.value;
+            renderExploreSuggestions(val);
             clearTimeout(debounceTimer);
             debounceTimer = setTimeout(() => {
-                activeFilters.query = e.target.value.trim();
+                activeFilters.state = 'all';
+                activeFilters.query = val.trim();
                 applyFiltering();
             }, 200);
         });
+        searchInput.addEventListener('focus', () => {
+            if (searchInput.value.trim()) renderExploreSuggestions(searchInput.value);
+        });
     }
+
+    if (exploreSuggestions) {
+        exploreSuggestions.addEventListener('click', (e) => {
+            const stateBtn = e.target.closest('[data-pick-state]');
+            const cityBtn = e.target.closest('[data-pick-city]');
+            if (stateBtn) {
+                const st = stateBtn.getAttribute('data-pick-state');
+                activeFilters.state = st;
+                activeFilters.city = 'all';
+                activeFilters.query = '';
+                if (citySelect) citySelect.value = 'all';
+                if (searchInput) searchInput.value = st;
+                exploreSuggestions.classList.add('hidden');
+                applyFiltering();
+            } else if (cityBtn) {
+                const ct = cityBtn.getAttribute('data-pick-city');
+                activeFilters.state = 'all';
+                activeFilters.city = ct;
+                activeFilters.query = '';
+                if (citySelect) {
+                    const hasOpt = Array.from(citySelect.options).some(o => o.value.toLowerCase() === ct.toLowerCase());
+                    if (hasOpt) citySelect.value = Array.from(citySelect.options).find(o => o.value.toLowerCase() === ct.toLowerCase()).value;
+                }
+                if (searchInput) searchInput.value = ct;
+                exploreSuggestions.classList.add('hidden');
+                applyFiltering();
+            }
+        });
+    }
+
+    // Planner Quick City/State Search Bar
+    const plannerSearchInput = document.getElementById('planner-location-search');
+    const plannerSuggestions = document.getElementById('planner-search-suggestions');
+
+    function applyLocationToPlanner(targetType, stateName, cityName) {
+        const stateEl = targetType === 'origin' ? startStateSelect : destStateSelect;
+        const cityEl = targetType === 'origin' ? startCitySelect : destCitySelect;
+        if (!stateEl || !cityEl || !stateName) return;
+        stateEl.value = stateName;
+        stateEl.dispatchEvent(new Event('change'));
+        if (cityName) {
+            const matchOpt = Array.from(cityEl.options).find(o => o.value.toLowerCase() === cityName.toLowerCase());
+            if (matchOpt) {
+                cityEl.value = matchOpt.value;
+                cityEl.dispatchEvent(new Event('change'));
+            }
+        }
+    }
+
+    function renderPlannerSuggestions(query) {
+        if (!plannerSuggestions) return;
+        const q = (query || '').trim();
+        if (!q) {
+            plannerSuggestions.classList.add('hidden');
+            plannerSuggestions.innerHTML = '';
+            return;
+        }
+        const { states, cities, relatable, primaryState } = findRelatableLocations(q);
+        if (!states.length && !cities.length) {
+            plannerSuggestions.classList.add('hidden');
+            plannerSuggestions.innerHTML = '';
+            return;
+        }
+
+        let html = '';
+        if (states.length) {
+            html += `<div class="search-sugg-group">Matching States &amp; UTs</div>`;
+            html += states.map(s => `
+                <div class="search-sugg-item">
+                    <span><i class="fa-solid fa-map" style="color:var(--primary-color);margin-right:0.4rem;"></i><strong>${s.state}</strong> <span class="search-sugg-sub">(${s.cities.length} cities)</span></span>
+                    <div class="search-sugg-actions">
+                        <button type="button" class="search-sugg-btn" data-planner-target="origin" data-planner-state="${s.state.replace(/"/g, '&quot;')}" data-planner-city="${(s.cities[0] || '').replace(/"/g, '&quot;')}">Set Origin</button>
+                        <button type="button" class="search-sugg-btn" data-planner-target="dest" data-planner-state="${s.state.replace(/"/g, '&quot;')}" data-planner-city="${(s.cities[0] || '').replace(/"/g, '&quot;')}">Set Destination</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+        if (cities.length) {
+            html += `<div class="search-sugg-group">Matching Cities</div>`;
+            html += cities.map(c => `
+                <div class="search-sugg-item">
+                    <span><i class="fa-solid fa-location-dot" style="color:var(--primary-color);margin-right:0.4rem;"></i><strong>${c.city}</strong> <span class="search-sugg-sub">· ${c.state}</span></span>
+                    <div class="search-sugg-actions">
+                        <button type="button" class="search-sugg-btn" data-planner-target="origin" data-planner-state="${c.state.replace(/"/g, '&quot;')}" data-planner-city="${c.city.replace(/"/g, '&quot;')}">Origin</button>
+                        <button type="button" class="search-sugg-btn" data-planner-target="dest" data-planner-state="${c.state.replace(/"/g, '&quot;')}" data-planner-city="${c.city.replace(/"/g, '&quot;')}">Destination</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+        if (relatable.length && primaryState) {
+            html += `<div class="search-sugg-group">Relatable Cities in ${primaryState} (click to set Destination)</div>`;
+            html += `<div class="search-sugg-chips">` + relatable.map(r => `
+                <button type="button" class="search-sugg-chip" data-planner-target="dest" data-planner-state="${r.state.replace(/"/g, '&quot;')}" data-planner-city="${r.city.replace(/"/g, '&quot;')}">${r.city}</button>
+            `).join('') + `</div>`;
+        }
+        plannerSuggestions.innerHTML = html;
+        plannerSuggestions.classList.remove('hidden');
+    }
+
+    if (plannerSearchInput) {
+        plannerSearchInput.addEventListener('input', (e) => renderPlannerSuggestions(e.target.value));
+        plannerSearchInput.addEventListener('focus', () => {
+            if (plannerSearchInput.value.trim()) renderPlannerSuggestions(plannerSearchInput.value);
+        });
+    }
+
+    if (plannerSuggestions) {
+        plannerSuggestions.addEventListener('click', (e) => {
+            const btn = e.target.closest('[data-planner-target]');
+            if (!btn) return;
+            const target = btn.getAttribute('data-planner-target');
+            const st = btn.getAttribute('data-planner-state');
+            const ct = btn.getAttribute('data-planner-city');
+            applyLocationToPlanner(target, st, ct);
+            if (plannerSearchInput) plannerSearchInput.value = ct ? `${ct}, ${st}` : st;
+            plannerSuggestions.classList.add('hidden');
+        });
+    }
+
+    document.addEventListener('click', (e) => {
+        if (!e.target.closest('.search-autocomplete-wrap')) {
+            exploreSuggestions?.classList.add('hidden');
+            plannerSuggestions?.classList.add('hidden');
+        }
+    });
 
     // Experience Tabs Click
     expTabBtns.forEach(btn => {
