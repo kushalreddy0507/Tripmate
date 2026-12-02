@@ -13,8 +13,25 @@
 - **🏨 1,400+ Stays & Accommodations**: Filter by type — *Airbnbs, Solo Backpacker Rooms, Luxury Villas with Private Pools, Homestays, and 5-Star Resorts*.
 - **🎚️ Dynamic Budget Adjuster**: Real-time slider (₹500 to ₹25,000+) that filters attractions, cover charges, and stay prices simultaneously.
 - **🚗 Live Transit & Cost Engine**: Haversine distance calculations across Car, Bike, Bus, Train, and Flight with estimated hours and travel costs.
-- **🔐 Auth & AI Bot OTP Simulation**: Multi-step signup/login with 6-digit verification code, 5-minute expiry, and profile persistence.
+- **🔐 Secure account sign-in**: Vercel API endpoints, Upstash Redis account storage, scrypt password hashes, HTTP-only session cookies, login throttling, and 30-minute sessions.
 - **🌓 Dual Theme Engine**: Sunset Horizon (warm daylight) and Midnight Luxury (dark mode).
+
+---
+
+## 🔐 Backend Authentication Setup
+
+Authentication runs in Vercel Functions and stores account/session records in Upstash Redis. Before sign-in can work on a deployment:
+
+1. Create a Redis database in [Upstash](https://upstash.com/).
+2. In its REST API section, copy the HTTPS REST URL and read/write token.
+3. In Vercel, open **Project Settings → Environment Variables** and add these variables for Production (and Preview if needed):
+   - `UPSTASH_REDIS_REST_URL`
+   - `UPSTASH_REDIS_REST_TOKEN`
+4. Redeploy the project after saving the variables.
+
+For local development, copy `.env.example` to `.env.local`, fill in the same values, then run the project with `vercel dev` so `/api` requests reach the server functions. Never commit `.env.local` or the Redis token.
+
+Passwords are hashed on the server and browser sessions use an HTTP-only cookie. The current version verifies the password only; email and phone ownership checks, password reset, and real email/SMS one-time codes require a configured delivery provider and are not enabled yet.
 
 ---
 

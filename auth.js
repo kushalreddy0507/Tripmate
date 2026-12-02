@@ -1,17 +1,12 @@
 /* ==========================================================================
    TRIPMATE - Auth System (auth.js)
-   Frontend-only: localStorage-based auth + simulated OTP bot
-   Includes validation limits, OTP expiry, retry rate limits & state-city sync
+   Backend-backed authentication with HTTP-only sessions
+   Includes account validation, server-side password checks & profile sync
    ========================================================================== */
 
 // --- CONSTANTS & LIMITS ---
 const TM_USER_KEY         = 'tm_user';
-const TM_SESSION_KEY      = 'tm_session';
 const TM_SESSION_DURATION_MS = 30 * 60 * 1000;
-const TM_OTP_KEY          = 'tm_otp';
-const TM_OTP_TARGET       = 'tm_otp_target';
-const TM_OTP_TIMESTAMP    = 'tm_otp_timestamp';
-const TM_OTP_ATTEMPTS_KEY = 'tm_otp_attempts';
 const TM_HERO_WALLPAPER_KEY = 'tm_hero_wallpaper_index';
 
 const HERO_WALLPAPERS = [
@@ -29,100 +24,111 @@ const LIMITS = {
     MIN_AGE: 13,
     MAX_AGE: 100,
     MIN_NAME_LENGTH: 2,
-    MAX_NAME_LENGTH: 50,
-    MAX_OTP_ATTEMPTS: 3,
-    OTP_EXPIRY_MS: 5 * 60 * 1000, // 5 minutes
-    RESEND_COOLDOWN_SEC: 30
+    MAX_NAME_LENGTH: 50
 };
 
-let resendTimerInterval = null;
+// --- BACKEND AUTHENTICATION STATE ---
+let currentUser = null;
+let currentSessionExpiresAt = 0;
+let pendingSignupCredentials = null;
 
-// --- OTP UTILITIES ---
-function generateOTP() {
-    return String(Math.floor(100000 + Math.random() * 900000));
-}
-
-function saveOTP(otp, target) {
-    sessionStorage.setItem(TM_OTP_KEY, otp);
-    sessionStorage.setItem(TM_OTP_TARGET, target);
-    sessionStorage.setItem(TM_OTP_TIMESTAMP, String(Date.now()));
-    sessionStorage.setItem(TM_OTP_ATTEMPTS_KEY, '0');
-}
-
-function validateOTP(entered) {
-    const storedOtp = sessionStorage.getItem(TM_OTP_KEY);
-    const storedTimestamp = parseInt(sessionStorage.getItem(TM_OTP_TIMESTAMP) || '0', 10);
-    const attempts = parseInt(sessionStorage.getItem(TM_OTP_ATTEMPTS_KEY) || '0', 10);
-
-    // 1. Check if OTP is expired (5 min limit)
-    if (!storedTimestamp || (Date.now() - storedTimestamp > LIMITS.OTP_EXPIRY_MS)) {
-        return { valid: false, error: '⏳ OTP has expired (5 minute limit). Please resend a new OTP.' };
-    }
-
-    // 2. Check maximum retry attempts limit (3 attempts)
-    if (attempts >= LIMITS.MAX_OTP_ATTEMPTS) {
-        return { valid: false, error: '⛔ Maximum attempts exceeded. Please click Resend OTP for a new code.' };
-    }
-
-    // 3. Match check
-    if (entered.trim() === storedOtp) {
-        return { valid: true };
-    } else {
-        const nextAttempts = attempts + 1;
-        sessionStorage.setItem(TM_OTP_ATTEMPTS_KEY, String(nextAttempts));
-        const remaining = LIMITS.MAX_OTP_ATTEMPTS - nextAttempts;
-        const msg = remaining > 0 
-            ? `❌ Incorrect OTP. ${remaining} attempt${remaining === 1 ? '' : 's'} remaining.`
-            : '⛔ Maximum attempts exceeded. Please request a new OTP.';
-        return { valid: false, error: msg };
-    }
-}
-
-// --- USER PERSISTENCE ---
-function saveUser(profileObj) {
-    localStorage.setItem(TM_USER_KEY, JSON.stringify(profileObj));
-}
-
-function loadUser() {
-    const raw = localStorage.getItem(TM_USER_KEY);
-    return raw ? JSON.parse(raw) : null;
+function setAuthenticatedUser(user, expiresAt, { shuffleWallpaper = false } = {}) {
+    currentUser = user || null;
+    currentSessionExpiresAt = Number(expiresAt) || 0;
+    if (currentUser && shuffleWallpaper) applyHeroWallpaper({ shuffle: true, animate: true });
 }
 
 function isLoggedIn() {
-    const raw = localStorage.getItem(TM_SESSION_KEY);
-    if (!raw) return false;
+    return Boolean(currentUser && currentSessionExpiresAt && Date.now() < currentSessionExpiresAt);
+}
 
+function loadUser() {
+    return isLoggedIn() ? currentUser : null;
+}
+
+function clearLegacyAuthData() {
+    localStorage.removeItem(TM_USER_KEY);
+    localStorage.removeItem('tm_session');
+    ['tm_signup_pass', 'tm_otp', 'tm_otp_target', 'tm_otp_timestamp', 'tm_otp_attempts']
+        .forEach(key => sessionStorage.removeItem(key));
+}
+
+async function authRequest(path, { method = 'GET', body } = {}) {
+    let response;
     try {
-        const session = JSON.parse(raw);
-        const loginAt = Number(session.loginAt);
-        if (session.active !== true || !Number.isFinite(loginAt) || Date.now() - loginAt >= TM_SESSION_DURATION_MS) {
-            localStorage.removeItem(TM_SESSION_KEY);
-            return false;
-        }
-        return true;
+        response = await fetch(path, {
+            method,
+            credentials: 'same-origin',
+            cache: 'no-store',
+            headers: body === undefined ? {} : { 'Content-Type': 'application/json' },
+            body: body === undefined ? undefined : JSON.stringify(body)
+        });
     } catch {
-        localStorage.removeItem(TM_SESSION_KEY);
-        return false;
+        const error = new Error('Could not connect to secure sign-in. Check your connection and try again.');
+        error.code = 'NETWORK_ERROR';
+        throw error;
+    }
+
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+        const error = new Error(data.message || 'Sign-in could not be completed. Please try again.');
+        error.status = response.status;
+        error.code = data.error || 'AUTH_REQUEST_FAILED';
+        throw error;
+    }
+    return data;
+}
+
+async function saveUser(profileObj) {
+    const data = await authRequest('/api/auth/profile', {
+        method: 'PATCH',
+        body: { city: profileObj.city, state: profileObj.state }
+    });
+    currentUser = data.user;
+    return currentUser;
+}
+
+async function logout() {
+    try {
+        await authRequest('/api/auth/logout', { method: 'POST', body: {} });
+        setAuthenticatedUser(null, 0);
+        clearLegacyAuthData();
+        updateNavAuth();
+        openAuthModal('login');
+        showToast('👋 You have been logged out.', 'info');
+    } catch (error) {
+        showToast(error.message || 'Could not log out. Please try again.', 'error');
     }
 }
 
-function startSession() {
-    localStorage.setItem(TM_SESSION_KEY, JSON.stringify({ active: true, loginAt: Date.now() }));
-    applyHeroWallpaper({ shuffle: true, animate: true });
-}
-
-function logout() {
-    localStorage.removeItem(TM_SESSION_KEY);
-    updateNavAuth();
-    openAuthModal('login');
-    showToast('👋 You have been logged out.', 'info');
-}
-
 function checkSessionExpiry() {
-    if (!localStorage.getItem(TM_SESSION_KEY) || isLoggedIn()) return;
+    if (!currentUser || !currentSessionExpiresAt || Date.now() < currentSessionExpiresAt) return;
+    setAuthenticatedUser(null, 0);
     updateNavAuth();
     openAuthModal('login');
     showToast('Your 30-minute session has expired. Please log in again.', 'info');
+}
+
+async function restoreAuthSession() {
+    try {
+        const data = await authRequest('/api/auth/me');
+        setAuthenticatedUser(data.user, data.expiresAt);
+        if (data.user) {
+            clearLegacyAuthData();
+            updateNavAuth();
+            syncPlannerStartLocation(data.user.state, data.user.city);
+            closeAuthModal();
+            return;
+        }
+    } catch (error) {
+        updateNavAuth();
+        openAuthModal('login');
+        if (error.status === 503) showError('login-creds-error', error.message);
+        return;
+    }
+
+    updateNavAuth();
+    openAuthModal('login');
 }
 
 // --- TIME-BASED GREETING & SAFE FORMATTING ---
@@ -296,7 +302,7 @@ function closeAuthModal() {
 function setSignupProgress(currentStep) {
     const progress = document.getElementById('signup-progress');
     if (!progress) return;
-    if (currentStep > 3) {
+    if (currentStep > 2) {
         progress.classList.add('hidden');
         return;
     }
@@ -310,7 +316,7 @@ function setSignupProgress(currentStep) {
 
 function resetStepPanels() {
     // Hide non-initial steps
-    document.querySelectorAll('#login-otp-step, #login-success-step, #signup-otp-step, #signup-profile-step, #signup-success-step')
+    document.querySelectorAll('#login-success-step, #signup-profile-step, #signup-success-step')
         .forEach(s => s.classList.remove('active'));
     // Activate credential steps
     document.getElementById('login-creds-step')?.classList.add('active');
@@ -327,8 +333,6 @@ function resetAuthModal() {
     document.querySelectorAll('#auth-modal select').forEach(sel => sel.selectedIndex = 0);
     // Hide error messages
     document.querySelectorAll('.auth-error').forEach(el => el.textContent = '');
-    // Reset OTP boxes
-    document.querySelectorAll('.otp-digit').forEach(inp => inp.value = '');
     // Reset step panels
     resetStepPanels();
     // Reset payment selection
@@ -337,15 +341,7 @@ function resetAuthModal() {
     const phoneRadio = document.querySelector('input[name="contact-method"][value="phone"]');
     if (phoneRadio) phoneRadio.checked = true;
     toggleContactFields();
-    // Clear temporary OTP state
-    sessionStorage.removeItem(TM_OTP_KEY);
-    sessionStorage.removeItem(TM_OTP_TARGET);
-    sessionStorage.removeItem(TM_OTP_TIMESTAMP);
-    sessionStorage.removeItem(TM_OTP_ATTEMPTS_KEY);
-    // Hide bot bubbles
-    document.querySelectorAll('.otp-bot-bubble').forEach(b => b.style.display = 'none');
-    // Clear resend countdown
-    if (resendTimerInterval) clearInterval(resendTimerInterval);
+    pendingSignupCredentials = null;
 }
 
 function switchAuthTab(tab) {
@@ -356,99 +352,6 @@ function switchAuthTab(tab) {
         panel.classList.toggle('active', panel.dataset.tabPanel === tab);
     });
     resetStepPanels();
-}
-
-// --- OTP BOT BUBBLE RENDERER ---
-function renderOTPBubble(channel, target, otp, panelType = 'signup') {
-    const bubbleId = panelType === 'login' ? 'login-otp-bubble' : 'signup-otp-bubble';
-    const bubble = document.getElementById(bubbleId);
-    if (!bubble) return;
-    const channelIcon = channel === 'email' ? '📧' : '📱';
-    const channelLabel = channel === 'email' ? 'email' : 'phone number';
-
-    bubble.style.display = 'block';
-    bubble.innerHTML = `
-        <div class="otp-bot-avatar"><i class="fa-solid fa-robot"></i></div>
-        <div class="otp-bot-msg">
-            <div class="otp-bot-sender">TripMate Bot <span class="otp-bot-badge">AI BOT</span></div>
-            <div class="otp-bot-text">
-                Hi there! ${channelIcon} I've sent a <strong>6-digit OTP verification code</strong> to your ${channelLabel} 
-                <strong>${target}</strong>.<br><br>
-                🔐 Your verification code is:
-            </div>
-            <div class="otp-code-display">${otp}</div>
-            <div class="otp-bot-note">⏱️ Expires in <strong>5 minutes</strong>. Max <strong>3 attempts</strong> allowed.</div>
-        </div>
-    `;
-    // Animate in
-    bubble.style.opacity = '0';
-    bubble.style.transform = 'translateY(10px)';
-    setTimeout(() => {
-        bubble.style.transition = 'opacity 0.4s ease, transform 0.4s ease';
-        bubble.style.opacity = '1';
-        bubble.style.transform = 'translateY(0)';
-    }, 50);
-
-    // Start 30s resend cooldown timer
-    startResendCooldown();
-}
-
-function startResendCooldown() {
-    const btns = document.querySelectorAll('.resend-otp-btn');
-    let timeLeft = LIMITS.RESEND_COOLDOWN_SEC;
-    btns.forEach(btn => {
-        btn.disabled = true;
-        btn.style.opacity = '0.5';
-        btn.textContent = `Resend in ${timeLeft}s`;
-    });
-
-    if (resendTimerInterval) clearInterval(resendTimerInterval);
-    resendTimerInterval = setInterval(() => {
-        timeLeft--;
-        if (timeLeft <= 0) {
-            clearInterval(resendTimerInterval);
-            btns.forEach(btn => {
-                btn.disabled = false;
-                btn.style.opacity = '1';
-                btn.textContent = 'Resend OTP';
-            });
-        } else {
-            btns.forEach(btn => {
-                btn.textContent = `Resend in ${timeLeft}s`;
-            });
-        }
-    }, 1000);
-}
-
-// --- OTP DIGIT INPUT NAVIGATION ---
-function initOTPInputs() {
-    const panels = ['login-otp-step', 'signup-otp-step'];
-    panels.forEach(stepId => {
-        const step = document.getElementById(stepId);
-        if (!step) return;
-        const digits = step.querySelectorAll('.otp-digit');
-        digits.forEach((inp, i) => {
-            inp.addEventListener('input', () => {
-                inp.value = inp.value.replace(/\D/g, '').slice(-1);
-                if (inp.value && i < digits.length - 1) digits[i + 1].focus();
-            });
-            inp.addEventListener('keydown', e => {
-                if (e.key === 'Backspace' && !inp.value && i > 0) digits[i - 1].focus();
-            });
-            inp.addEventListener('paste', e => {
-                e.preventDefault();
-                const text = (e.clipboardData || window.clipboardData).getData('text').replace(/\D/g, '').slice(0, 6);
-                digits.forEach((d, idx) => { d.value = text[idx] || ''; });
-                if (digits[text.length - 1]) digits[text.length - 1].focus();
-            });
-        });
-    });
-}
-
-function getEnteredOTP(panelId) {
-    const container = document.getElementById(panelId);
-    if (!container) return '';
-    return Array.from(container.querySelectorAll('.otp-digit')).map(d => d.value).join('');
 }
 
 // --- CONTACT METHOD TOGGLE ---
@@ -482,304 +385,225 @@ function clearError(id) {
 
 // =============================================================================
 // --- SIGNUP FLOW ---
-// =============================================================================
 function handleSignupProceed() {
     clearError('signup-creds-error');
     const method = document.querySelector('input[name="contact-method"]:checked')?.value || 'phone';
-    const phoneVal = document.getElementById('signup-phone')?.value.trim() || '';
-    const emailVal = document.getElementById('signup-email')?.value.trim() || '';
-    const pass = document.getElementById('signup-password')?.value || '';
-    const pass2 = document.getElementById('signup-confirm-password')?.value || '';
+    const phone = document.getElementById('signup-phone')?.value.trim() || '';
+    const email = document.getElementById('signup-email')?.value.trim() || '';
+    const password = document.getElementById('signup-password')?.value || '';
+    const confirmPassword = document.getElementById('signup-confirm-password')?.value || '';
 
-    // Contact Limits
-    if (method === 'phone') {
-        if (!phoneVal) return showError('signup-creds-error', '❌ Please enter your mobile number.');
-        if (!isValidPhone(phoneVal)) return showError('signup-creds-error', `❌ Phone must be exactly 10 digits starting with 6, 7, 8, or 9.`);
+    if (method === 'phone' && !isValidPhone(phone)) {
+        return showError('signup-creds-error', '❌ Enter a valid 10-digit Indian mobile number.');
     }
-    if (method === 'email') {
-        if (!emailVal) return showError('signup-creds-error', '❌ Please enter your email address.');
-        if (!isValidEmail(emailVal)) return showError('signup-creds-error', '❌ Please enter a valid email address (e.g. name@domain.com).');
+    if (method === 'email' && !isValidEmail(email)) {
+        return showError('signup-creds-error', '❌ Enter a valid email address.');
     }
-
-    // Password Limits
-    if (pass.length < LIMITS.MIN_PASSWORD_LENGTH) {
-        return showError('signup-creds-error', `❌ Password must be at least ${LIMITS.MIN_PASSWORD_LENGTH} characters.`);
+    if (password.length < LIMITS.MIN_PASSWORD_LENGTH || password.length > LIMITS.MAX_PASSWORD_LENGTH) {
+        return showError('signup-creds-error', '❌ Password must be between ' + LIMITS.MIN_PASSWORD_LENGTH + ' and ' + LIMITS.MAX_PASSWORD_LENGTH + ' characters.');
     }
-    if (pass.length > LIMITS.MAX_PASSWORD_LENGTH) {
-        return showError('signup-creds-error', `❌ Password cannot exceed ${LIMITS.MAX_PASSWORD_LENGTH} characters.`);
-    }
-    if (pass !== pass2) {
+    if (password !== confirmPassword) {
         return showError('signup-creds-error', '❌ Passwords do not match. Please retype to confirm.');
     }
 
-    // Check duplicate user
-    const existing = loadUser();
-    if (existing) {
-        if (method === 'phone' && existing.phone === phoneVal) {
-            return showError('signup-creds-error', '❌ This phone number is already registered. Please Login.');
-        }
-        if (method === 'email' && existing.email === emailVal) {
-            return showError('signup-creds-error', '❌ This email is already registered. Please Login.');
-        }
-    }
+    pendingSignupCredentials = {
+        method,
+        identifier: method === 'phone' ? phone : email,
+        password
+    };
+    document.getElementById('signup-password').value = '';
+    document.getElementById('signup-confirm-password').value = '';
 
-    // Save temporary signup state
-    const target = method === 'phone' ? phoneVal : emailVal;
-    const otp = generateOTP();
-    saveOTP(otp, target);
-    sessionStorage.setItem('tm_signup_method', method);
-    sessionStorage.setItem('tm_signup_phone', phoneVal);
-    sessionStorage.setItem('tm_signup_email', emailVal);
-    sessionStorage.setItem('tm_signup_pass', pass);
-
-    // Transition to OTP step
     const panel = document.querySelector('[data-tab-panel="signup"]');
-    if (!panel) return;
-    panel.querySelectorAll('.auth-step').forEach(s => s.classList.remove('active'));
-    const otpStep = document.getElementById('signup-otp-step');
-    if (otpStep) otpStep.classList.add('active');
+    panel?.querySelectorAll('.auth-step').forEach(step => step.classList.remove('active'));
+    document.getElementById('signup-profile-step')?.classList.add('active');
     setSignupProgress(2);
-
-    // Render bot bubble
-    renderOTPBubble(method, target, otp, 'signup');
-    setTimeout(() => {
-        const first = otpStep?.querySelector('.otp-digit');
-        if (first) first.focus();
-    }, 400);
+    document.getElementById('profile-phone').value = phone;
+    document.getElementById('profile-email').value = email;
 }
 
-function handleSignupVerifyOTP() {
-    clearError('signup-otp-error');
-    const entered = getEnteredOTP('signup-otp-step');
-    if (entered.length < 6) return showError('signup-otp-error', '❌ Please enter all 6 digits of the OTP.');
+function handleAuthError(error, targetId) {
+    showError(targetId, '❌ ' + (error.message || 'Sign-in could not be completed. Please try again.'));
+}
 
-    const res = validateOTP(entered);
-    if (!res.valid) {
-        document.querySelectorAll('#signup-otp-step .otp-digit').forEach(d => {
-            d.value = '';
-            d.classList.add('shake');
-            setTimeout(() => d.classList.remove('shake'), 500);
-        });
-        return showError('signup-otp-error', res.error);
-    }
-
-    // Move to Profile step
+function showSignupSuccess(user) {
+    const firstName = getFirstName(user.name);
+    const greetingParts = getTimeGreeting();
+    const timeStr = getFormattedTime();
     const panel = document.querySelector('[data-tab-panel="signup"]');
-    panel?.querySelectorAll('.auth-step').forEach(s => s.classList.remove('active'));
-    const profileStep = document.getElementById('signup-profile-step');
-    if (profileStep) profileStep.classList.add('active');
+    panel?.querySelectorAll('.auth-step').forEach(step => step.classList.remove('active'));
     setSignupProgress(3);
 
-    // Pre-populate known contact info
-    const method = sessionStorage.getItem('tm_signup_method');
-    if (method === 'phone') {
-        const pfPhone = document.getElementById('profile-phone');
-        if (pfPhone) pfPhone.value = sessionStorage.getItem('tm_signup_phone') || '';
-    } else {
-        const pfEmail = document.getElementById('profile-email');
-        if (pfEmail) pfEmail.value = sessionStorage.getItem('tm_signup_email') || '';
-    }
-}
-
-function handleSignupComplete() {
-    clearError('signup-profile-error');
-    const name   = document.getElementById('profile-name')?.value.trim() || '';
-    const age    = parseInt(document.getElementById('profile-age')?.value || '0', 10);
-    const phone  = document.getElementById('profile-phone')?.value.trim() || '';
-    const email  = document.getElementById('profile-email')?.value.trim() || '';
-    const selectedPayment = document.querySelector('.payment-option.selected');
-
-    // Validation with limits
-    if (!name || name.length < LIMITS.MIN_NAME_LENGTH) {
-        return showError('signup-profile-error', `❌ Full name must be at least ${LIMITS.MIN_NAME_LENGTH} characters.`);
-    }
-    if (name.length > LIMITS.MAX_NAME_LENGTH) {
-        return showError('signup-profile-error', `❌ Name cannot exceed ${LIMITS.MAX_NAME_LENGTH} characters.`);
-    }
-    if (isNaN(age) || age < LIMITS.MIN_AGE || age > LIMITS.MAX_AGE) {
-        return showError('signup-profile-error', `❌ Age limit: must be between ${LIMITS.MIN_AGE} and ${LIMITS.MAX_AGE} years.`);
-    }
-    if (!isValidPhone(phone)) {
-        return showError('signup-profile-error', '❌ Enter a valid 10-digit Indian mobile number.');
-    }
-    if (!isValidEmail(email)) {
-        return showError('signup-profile-error', '❌ Enter a valid email address.');
-    }
-    if (!selectedPayment) {
-        return showError('signup-profile-error', '❌ Please select your preferred payment method.');
-    }
-
-    const user = {
-        name,
-        age,
-        phone,
-        email,
-        country: 'India',
-        password: sessionStorage.getItem('tm_signup_pass'),
-        paymentMethod: selectedPayment.dataset.method,
-        createdAt: new Date().toISOString()
-    };
-
-    saveUser(user);
-    startSession();
-
-    const firstName = getFirstName(name);
-    const { greeting, emoji } = getTimeGreeting();
-    const timeStr = getFormattedTime();
-
-    // Success Screen
-    const panel = document.querySelector('[data-tab-panel="signup"]');
-    panel?.querySelectorAll('.auth-step').forEach(s => s.classList.remove('active'));
-    setSignupProgress(4);
     const successStep = document.getElementById('signup-success-step');
     if (successStep) {
         successStep.classList.add('active');
         const avatarEl = successStep.querySelector('.success-avatar');
-        if (avatarEl) avatarEl.textContent = getUserInitials(name);
+        if (avatarEl) avatarEl.textContent = getUserInitials(user.name);
         const headingEl = document.getElementById('signup-success-heading');
-        if (headingEl) {
-            headingEl.innerHTML = `${escapeHTML(greeting)}, <span class="success-name">${escapeHTML(firstName)}</span>! 🎉`;
-        }
+        if (headingEl) headingEl.innerHTML = greetingParts.greeting + ', <span class="success-name">' + escapeHTML(firstName) + '</span>! 🎉';
         const metaEl = document.getElementById('signup-success-meta');
-        if (metaEl) {
-            metaEl.textContent = `${emoji} Account created at ${timeStr}. Start planning your next adventure!`;
-        }
+        if (metaEl) metaEl.textContent = greetingParts.emoji + ' Account created at ' + timeStr + '. Start planning your next adventure!';
         const badgesEl = document.getElementById('signup-success-badges');
         if (badgesEl) {
-            badgesEl.innerHTML = `
-                <span><i class="fa-solid fa-shield-halved"></i> Verified</span>
-                <span><i class="fa-solid fa-user-check"></i> Profile complete</span>
-            `;
+            badgesEl.innerHTML = '<span><i class="fa-solid fa-shield-halved"></i> Password secured</span>' +
+                '<span><i class="fa-solid fa-user-check"></i> Profile complete</span>';
         }
     }
 
     updateNavAuth();
-    showToast(`${emoji} ${greeting}, ${firstName}! Welcome to TripMate.`, 'success');
-
-    // Cleanup session temporary data
-    ['tm_signup_method', 'tm_signup_phone', 'tm_signup_email', 'tm_signup_pass', TM_OTP_KEY, TM_OTP_TARGET, TM_OTP_TIMESTAMP, TM_OTP_ATTEMPTS_KEY]
-        .forEach(k => sessionStorage.removeItem(k));
+    syncPlannerStartLocation(user.state, user.city);
+    showToast(greetingParts.emoji + ' ' + greetingParts.greeting + ', ' + firstName + '! Welcome to TripMate.', 'success');
 }
 
-// =============================================================================
-// --- LOGIN FLOW ---
-// =============================================================================
-function handleLoginProceed() {
-    clearError('login-creds-error');
-    const identifier = document.getElementById('login-identifier')?.value.trim() || '';
-    const pass = document.getElementById('login-password')?.value || '';
+async function handleSignupComplete() {
+    clearError('signup-profile-error');
+    const name = document.getElementById('profile-name')?.value.trim() || '';
+    const age = parseInt(document.getElementById('profile-age')?.value || '0', 10);
+    const phone = document.getElementById('profile-phone')?.value.trim() || '';
+    const email = document.getElementById('profile-email')?.value.trim() || '';
+    const selectedPayment = document.querySelector('.payment-option.selected');
 
-    if (!identifier) return showError('login-creds-error', '❌ Enter your phone number or email.');
-    if (!pass) return showError('login-creds-error', '❌ Password is required.');
-
-    const user = loadUser();
-    if (!user) return showError('login-creds-error', '❌ No account found on this browser. Please Sign Up first.');
-
-    const matchPhone = isValidPhone(identifier) && user.phone === identifier;
-    const matchEmail = isValidEmail(identifier) && user.email.toLowerCase() === identifier.toLowerCase();
-
-    if (!matchPhone && !matchEmail) {
-        return showError('login-creds-error', '❌ Phone or email does not match any registered account.');
+    if (name.length < LIMITS.MIN_NAME_LENGTH || name.length > LIMITS.MAX_NAME_LENGTH) {
+        return showError('signup-profile-error', '❌ Full name must be between ' + LIMITS.MIN_NAME_LENGTH + ' and ' + LIMITS.MAX_NAME_LENGTH + ' characters.');
     }
-    if (user.password !== pass) {
-        return showError('login-creds-error', '❌ Incorrect password.');
+    if (!Number.isInteger(age) || age < LIMITS.MIN_AGE || age > LIMITS.MAX_AGE) {
+        return showError('signup-profile-error', '❌ Age must be between ' + LIMITS.MIN_AGE + ' and ' + LIMITS.MAX_AGE + '.');
     }
+    if (!isValidPhone(phone)) return showError('signup-profile-error', '❌ Enter a valid 10-digit Indian mobile number.');
+    if (!isValidEmail(email)) return showError('signup-profile-error', '❌ Enter a valid email address.');
+    if (!selectedPayment) return showError('signup-profile-error', '❌ Please select your preferred payment method.');
+    if (!pendingSignupCredentials) return showError('signup-profile-error', 'Your account details expired. Please restart sign-up.');
 
-    // Generate & save OTP
-    const target = matchPhone ? user.phone : user.email;
-    const channel = matchPhone ? 'phone' : 'email';
-    const otp = generateOTP();
-    saveOTP(otp, target);
-
-    // Transition to OTP step
-    const panel = document.querySelector('[data-tab-panel="login"]');
-    panel?.querySelectorAll('.auth-step').forEach(s => s.classList.remove('active'));
-    const otpStep = document.getElementById('login-otp-step');
-    if (otpStep) otpStep.classList.add('active');
-
-    // Render bot bubble
-    renderOTPBubble(channel, target, otp, 'login');
-    setTimeout(() => {
-        const first = otpStep?.querySelector('.otp-digit');
-        if (first) first.focus();
-    }, 400);
-}
-
-function handleLoginVerifyOTP() {
-    clearError('login-otp-error');
-    const entered = getEnteredOTP('login-otp-step');
-    if (entered.length < 6) return showError('login-otp-error', '❌ Please enter all 6 digits.');
-
-    const res = validateOTP(entered);
-    if (!res.valid) {
-        document.querySelectorAll('#login-otp-step .otp-digit').forEach(d => {
-            d.value = '';
-            d.classList.add('shake');
-            setTimeout(() => d.classList.remove('shake'), 500);
+    const submitButton = document.getElementById('signup-complete-btn');
+    if (submitButton) submitButton.disabled = true;
+    try {
+        const result = await authRequest('/api/auth/signup', {
+            method: 'POST',
+            body: {
+                method: pendingSignupCredentials.method,
+                identifier: pendingSignupCredentials.identifier,
+                password: pendingSignupCredentials.password,
+                name,
+                age,
+                phone,
+                email,
+                paymentMethod: selectedPayment.dataset.method
+            }
         });
-        return showError('login-otp-error', res.error);
+        setAuthenticatedUser(result.user, result.expiresAt, { shuffleWallpaper: true });
+        clearLegacyAuthData();
+        pendingSignupCredentials = null;
+        showSignupSuccess(result.user);
+    } catch (error) {
+        handleAuthError(error, 'signup-profile-error');
+    } finally {
+        if (submitButton) submitButton.disabled = false;
     }
+}
 
-    startSession();
-    const user = loadUser();
-    const firstName = getFirstName(user?.name);
-    const { greeting, emoji } = getTimeGreeting();
+function legacyAccountForLogin(identifier, password) {
+    try {
+        const account = JSON.parse(localStorage.getItem(TM_USER_KEY) || 'null');
+        if (!account || account.password !== password) return null;
+        const phoneMatch = isValidPhone(identifier) && account.phone === identifier;
+        const emailMatch = isValidEmail(identifier) && String(account.email || '').toLowerCase() === identifier.toLowerCase();
+        return phoneMatch || emailMatch ? account : null;
+    } catch {
+        return null;
+    }
+}
+
+async function upgradeLegacyAccount(identifier, password, account) {
+    const method = isValidEmail(identifier) ? 'email' : 'phone';
+    const result = await authRequest('/api/auth/signup', {
+        method: 'POST',
+        body: {
+            method,
+            identifier,
+            password,
+            name: account.name,
+            age: account.age,
+            phone: account.phone,
+            email: account.email,
+            paymentMethod: account.paymentMethod
+        }
+    });
+
+    if (account.city && account.state) {
+        try {
+            const profile = await authRequest('/api/auth/profile', {
+                method: 'PATCH',
+                body: { city: account.city, state: account.state }
+            });
+            result.user = profile.user;
+        } catch {
+            // Keep the account even if its optional saved location cannot be restored.
+        }
+    }
+    return result;
+}
+
+function showLoginSuccess(user, upgraded) {
+    const firstName = getFirstName(user.name);
+    const greetingParts = getTimeGreeting();
     const timeStr = getFormattedTime();
-
-    // Success Screen
     const panel = document.querySelector('[data-tab-panel="login"]');
-    panel?.querySelectorAll('.auth-step').forEach(s => s.classList.remove('active'));
+    panel?.querySelectorAll('.auth-step').forEach(step => step.classList.remove('active'));
+
     const successStep = document.getElementById('login-success-step');
     if (successStep) {
         successStep.classList.add('active');
         const avatarEl = successStep.querySelector('.success-avatar');
-        if (avatarEl) avatarEl.textContent = getUserInitials(user?.name);
+        if (avatarEl) avatarEl.textContent = getUserInitials(user.name);
         const headingEl = document.getElementById('login-success-heading');
-        if (headingEl) {
-            headingEl.innerHTML = `${escapeHTML(greeting)}, <span class="success-name">${escapeHTML(firstName)}</span>! 🎉`;
-        }
+        if (headingEl) headingEl.innerHTML = greetingParts.greeting + ', <span class="success-name">' + escapeHTML(firstName) + '</span>! 🎉';
         const metaEl = document.getElementById('login-success-meta');
-        if (metaEl) {
-            metaEl.textContent = `${emoji} Signed in at ${timeStr}. You're all set to plan your next adventure.`;
-        }
+        if (metaEl) metaEl.textContent = greetingParts.emoji + ' Signed in at ' + timeStr + '. You are ready to plan your next adventure.';
         const badgesEl = document.getElementById('login-success-badges');
-        if (badgesEl) {
-            badgesEl.innerHTML = `<span><i class="fa-solid fa-clock"></i> ${escapeHTML(timeStr)}</span>`;
-        }
+        if (badgesEl) badgesEl.innerHTML = '<span><i class="fa-solid fa-clock"></i> ' + escapeHTML(timeStr) + '</span>';
     }
 
     updateNavAuth();
-    syncPlannerStartLocation(user?.state, user?.city);
-    showToast(`${emoji} ${greeting}, ${firstName}!`, 'success');
-
-    sessionStorage.removeItem(TM_OTP_KEY);
-    sessionStorage.removeItem(TM_OTP_TARGET);
-    sessionStorage.removeItem(TM_OTP_TIMESTAMP);
-    sessionStorage.removeItem(TM_OTP_ATTEMPTS_KEY);
+    syncPlannerStartLocation(user.state, user.city);
+    showToast(upgraded ? 'Your saved account is now using secure sign-in.' : greetingParts.emoji + ' ' + greetingParts.greeting + ', ' + firstName + '!', 'success');
 }
 
-// --- RESEND OTP HANDLER ---
-function handleResendOTP() {
-    const target = sessionStorage.getItem(TM_OTP_TARGET);
-    if (!target) {
-        showToast('⚠️ Session expired. Please restart login/signup.', 'info');
-        return;
+async function handleLoginProceed() {
+    clearError('login-creds-error');
+    const identifier = document.getElementById('login-identifier')?.value.trim() || '';
+    const passwordInput = document.getElementById('login-password');
+    const password = passwordInput?.value || '';
+    const submitButton = document.getElementById('login-proceed-btn');
+
+    if (!identifier) return showError('login-creds-error', '❌ Enter your phone number or email.');
+    if (!password) return showError('login-creds-error', '❌ Password is required.');
+    if (submitButton) submitButton.disabled = true;
+
+    try {
+        let result;
+        let upgraded = false;
+        try {
+            result = await authRequest('/api/auth/login', {
+                method: 'POST',
+                body: { identifier, password }
+            });
+        } catch (error) {
+            const oldAccount = error.status === 401 ? legacyAccountForLogin(identifier, password) : null;
+            if (!oldAccount) throw error;
+            result = await upgradeLegacyAccount(identifier, password, oldAccount);
+            upgraded = true;
+        }
+
+        setAuthenticatedUser(result.user, result.expiresAt, { shuffleWallpaper: true });
+        clearLegacyAuthData();
+        showLoginSuccess(result.user, upgraded);
+    } catch (error) {
+        handleAuthError(error, 'login-creds-error');
+    } finally {
+        if (passwordInput) passwordInput.value = '';
+        if (submitButton) submitButton.disabled = false;
     }
-    const otp = generateOTP();
-    saveOTP(otp, target);
-    const channel = isValidEmail(target) ? 'email' : 'phone';
-
-    const activePanel = document.querySelector('.auth-tab-panel.active')?.dataset.tabPanel || 'signup';
-    renderOTPBubble(channel, target, otp, activePanel);
-
-    // Clear digit inputs
-    document.querySelectorAll('.otp-digit').forEach(d => d.value = '');
-    clearError('login-otp-error');
-    clearError('signup-otp-error');
-    showToast('🔁 New OTP generated by TripMate Bot!', 'info');
 }
-
-// =============================================================================
 // --- STATE & CITY DATASET INTEGRATION (INDIAN_LOCATIONS) ---
 // =============================================================================
 function getLocationsDB() {
@@ -958,7 +782,7 @@ function closeProfileLocationModal() {
     clearError('profile-location-error');
 }
 
-function handleSaveProfileLocation() {
+async function handleSaveProfileLocation() {
     clearError('profile-location-error');
     const user = loadUser();
     if (!user) return closeProfileLocationModal();
@@ -977,11 +801,19 @@ function handleSaveProfileLocation() {
 
     user.state = state;
     user.city = city;
-    saveUser(user);
-    updateNavAuth();
-    syncPlannerStartLocation(state, city, true);
-    closeProfileLocationModal();
-    showToast(`📍 Location updated to ${city}, ${state}!`, 'success');
+    const saveButton = document.getElementById('save-profile-location-btn');
+    if (saveButton) saveButton.disabled = true;
+    try {
+        await saveUser(user);
+        updateNavAuth();
+        syncPlannerStartLocation(state, city, true);
+        closeProfileLocationModal();
+        showToast(`📍 Location updated to ${city}, ${state}!`, 'success');
+    } catch (error) {
+        handleAuthError(error, 'profile-location-error');
+    } finally {
+        if (saveButton) saveButton.disabled = false;
+    }
 }
 
 // =============================================================================
@@ -1036,21 +868,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // 6. Signup flow triggers
     document.getElementById('signup-proceed-btn')?.addEventListener('click', handleSignupProceed);
-    document.getElementById('signup-verify-otp-btn')?.addEventListener('click', handleSignupVerifyOTP);
     document.getElementById('signup-complete-btn')?.addEventListener('click', handleSignupComplete);
     document.getElementById('signup-done-btn')?.addEventListener('click', closeAuthModal);
 
     // 7. Login flow triggers
     document.getElementById('login-proceed-btn')?.addEventListener('click', handleLoginProceed);
-    document.getElementById('login-verify-otp-btn')?.addEventListener('click', handleLoginVerifyOTP);
     document.getElementById('login-done-btn')?.addEventListener('click', closeAuthModal);
 
-    // 8. Resend OTP buttons
-    document.querySelectorAll('.resend-otp-btn').forEach(btn => {
-        btn.addEventListener('click', handleResendOTP);
-    });
-
-    // 9. Payment method options
+    // 8. Payment method options
     document.querySelectorAll('.payment-option').forEach(opt => {
         opt.addEventListener('click', () => {
             document.querySelectorAll('.payment-option').forEach(o => o.classList.remove('selected'));
@@ -1058,10 +883,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // 10. OTP 6-box input handling
-    initOTPInputs();
-
-    // 11. State & City database selectors (Logged-in Profile modal)
+    // 9. State & City database selectors (Logged-in Profile modal)
     bindStateCitySelectors('edit-profile-state', 'edit-profile-city', 'edit-location-hint');
 
     // 12. Enter key & Escape shortcuts
@@ -1072,24 +894,17 @@ document.addEventListener('DOMContentLoaded', () => {
             const activeStep  = activePanel?.querySelector('.auth-step.active');
             if (!activeStep) return;
             if (activeStep.id === 'signup-creds-step') document.getElementById('signup-proceed-btn')?.click();
-            if (activeStep.id === 'signup-otp-step')   document.getElementById('signup-verify-otp-btn')?.click();
             if (activeStep.id === 'signup-profile-step') document.getElementById('signup-complete-btn')?.click();
             if (activeStep.id === 'login-creds-step')  document.getElementById('login-proceed-btn')?.click();
-            if (activeStep.id === 'login-otp-step')    document.getElementById('login-verify-otp-btn')?.click();
         }
     });
     document.getElementById('profile-location-modal')?.addEventListener('keydown', e => {
         if (e.key === 'Escape') closeProfileLocationModal();
     });
 
-    // 13. Sync Navbar, Hero Greeting & Planner start location on startup
+    // 11. Restore the secure server session and require login when there is none
     updateNavAuth();
-    if (isLoggedIn()) {
-        const user = loadUser();
-        syncPlannerStartLocation(user?.state, user?.city);
-    } else {
-        openAuthModal('login');
-    }
+    restoreAuthSession();
 
     // Keep time-based greeting & clock live while page stays open
     setInterval(updateNavAuth, 30000);

@@ -8,12 +8,12 @@
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,400..600&family=Montserrat:wght@500..900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
     <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <!-- Stylesheet -->
-    <link rel="stylesheet" href="style.css?v=3">
-    <link rel="stylesheet" href="auth.css?v=3">
+    <link rel="stylesheet" href="style.css?v=5">
+    <link rel="stylesheet" href="auth.css?v=5">
 </head>
 
 <body>
@@ -727,34 +727,11 @@
 
                     <p class="auth-error" id="login-creds-error"></p>
                     <button class="btn auth-submit-btn" id="login-proceed-btn">
-                        <i class="fa-solid fa-arrow-right"></i> Continue
+                        <i class="fa-solid fa-right-to-bracket"></i> Sign In
                     </button>
                 </div>
 
-                <!-- Step 2: OTP Verification -->
-                <div class="auth-step" id="login-otp-step">
-                    <h3 class="auth-step-title">Verify it's you 🔐</h3>
-                    <p class="auth-step-sub">Enter the 6-digit code sent by TripMate Bot.</p>
-
-                    <!-- Bot OTP Bubble -->
-                    <div id="login-otp-bubble" class="otp-bot-bubble" style="display:none;"></div>
-
-                    <div class="otp-input-row">
-                        <input type="text" class="otp-digit" maxlength="1" inputmode="numeric" autocomplete="one-time-code">
-                        <input type="text" class="otp-digit" maxlength="1" inputmode="numeric">
-                        <input type="text" class="otp-digit" maxlength="1" inputmode="numeric">
-                        <input type="text" class="otp-digit" maxlength="1" inputmode="numeric">
-                        <input type="text" class="otp-digit" maxlength="1" inputmode="numeric">
-                        <input type="text" class="otp-digit" maxlength="1" inputmode="numeric">
-                    </div>
-                    <p class="auth-error" id="login-otp-error"></p>
-                    <button class="btn auth-submit-btn" id="login-verify-otp-btn">
-                        <i class="fa-solid fa-shield-halved"></i> Verify OTP
-                    </button>
-                    <p class="auth-resend-row">Didn't get it? <button class="resend-otp-btn">Resend OTP</button></p>
-                </div>
-
-                <!-- Step 3: Success -->
+                <!-- Login success -->
                 <div class="auth-step" id="login-success-step">
                     <div class="auth-success-screen">
                         <div class="success-avatar-wrap">
@@ -780,9 +757,7 @@
                 <div class="signup-progress" id="signup-progress" aria-label="Sign up steps">
                     <span class="signup-progress-step active" data-step="1">1. Account</span>
                     <span class="signup-progress-sep">›</span>
-                    <span class="signup-progress-step" data-step="2">2. OTP</span>
-                    <span class="signup-progress-sep">›</span>
-                    <span class="signup-progress-step" data-step="3">3. Profile</span>
+                    <span class="signup-progress-step" data-step="2">2. Profile</span>
                 </div>
 
                 <!-- Step 1: Credentials -->
@@ -830,34 +805,11 @@
 
                     <p class="auth-error" id="signup-creds-error"></p>
                     <button class="btn auth-submit-btn" id="signup-proceed-btn">
-                        <i class="fa-solid fa-arrow-right"></i> Send OTP & Continue
+                        <i class="fa-solid fa-arrow-right"></i> Continue to Profile
                     </button>
                 </div>
 
-                <!-- Step 2: OTP Verification -->
-                <div class="auth-step" id="signup-otp-step">
-                    <h3 class="auth-step-title">Verify Your Contact 🔐</h3>
-                    <p class="auth-step-sub">TripMate Bot has sent you a 6-digit code.</p>
-
-                    <!-- Bot OTP Bubble -->
-                    <div id="signup-otp-bubble" class="otp-bot-bubble" style="display:none;"></div>
-
-                    <div class="otp-input-row">
-                        <input type="text" class="otp-digit" maxlength="1" inputmode="numeric" autocomplete="one-time-code">
-                        <input type="text" class="otp-digit" maxlength="1" inputmode="numeric">
-                        <input type="text" class="otp-digit" maxlength="1" inputmode="numeric">
-                        <input type="text" class="otp-digit" maxlength="1" inputmode="numeric">
-                        <input type="text" class="otp-digit" maxlength="1" inputmode="numeric">
-                        <input type="text" class="otp-digit" maxlength="1" inputmode="numeric">
-                    </div>
-                    <p class="auth-error" id="signup-otp-error"></p>
-                    <button class="btn auth-submit-btn" id="signup-verify-otp-btn">
-                        <i class="fa-solid fa-shield-halved"></i> Verify OTP
-                    </button>
-                    <p class="auth-resend-row">Didn't get it? <button class="resend-otp-btn">Resend OTP</button></p>
-                </div>
-
-                <!-- Step 3: Profile Details -->
+                <!-- Step 2: Profile Details -->
                 <div class="auth-step" id="signup-profile-step">
                     <h3 class="auth-step-title">Complete Your Profile 🧭</h3>
                     <p class="auth-step-sub">Tell us about yourself so we can personalise your trip.</p>
@@ -933,7 +885,7 @@
                         <h3 id="signup-success-heading">Good Morning, <span class="success-name">Traveller</span>! 🎉</h3>
                         <p id="signup-success-meta">Your TripMate account is ready. Start planning your next adventure!</p>
                         <div class="success-badges" id="signup-success-badges">
-                            <span><i class="fa-solid fa-shield-halved"></i> Verified</span>
+                            <span><i class="fa-solid fa-shield-halved"></i> Password secured</span>
                             <span><i class="fa-solid fa-map-location-dot"></i> India Explorer</span>
                         </div>
                         <button class="btn auth-submit-btn" id="signup-done-btn">
@@ -998,7 +950,7 @@
     <script src="places-data.js?v=3"></script>
     <script src="city-experiences-data.js?v=3"></script>
     <script src="script.js?v=3"></script>
-    <script src="auth.js?v=3"></script>
+    <script src="auth.js?v=4"></script>
 </body>
 
 </html>

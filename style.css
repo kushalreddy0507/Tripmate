@@ -30,7 +30,11 @@
     --shadow-md: 0 12px 30px -5px rgba(15, 23, 42, 0.10);
     --shadow-lg: 0 22px 38px -10px rgba(249, 115, 22, 0.20);
     --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    --font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-elegant: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+    --font-display: 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-body: Georgia, 'Times New Roman', serif;
+    --font-mono: 'Space Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    --font-family: var(--font-body);
     color-scheme: light;
 }
 
@@ -60,7 +64,11 @@
     --shadow-md: 0 12px 30px -5px rgba(0, 0, 0, 0.5);
     --shadow-lg: 0 22px 40px -10px rgba(56, 189, 248, 0.22);
     --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    --font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-elegant: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+    --font-display: 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-body: Georgia, 'Times New Roman', serif;
+    --font-mono: 'Space Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    --font-family: var(--font-body);
     color-scheme: dark;
 }
 
@@ -83,6 +91,14 @@ body {
     overflow-x: hidden;
     min-height: 100vh;
     transition: background 0.5s ease, color 0.3s ease;
+}
+
+/* Form controls follow the general (Georgia) voice */
+button,
+input,
+select,
+textarea {
+    font-family: inherit;
 }
 
 a {
@@ -125,7 +141,7 @@ img {
 
 .logo {
     font-size: 1.5rem;
-    font-weight: 700;
+    font-weight: 600;
     color: var(--secondary-color);
     display: flex;
     align-items: center;
@@ -240,7 +256,7 @@ img {
     font-weight: 700;
     color: var(--secondary-color);
     margin-bottom: 0.5rem;
-    letter-spacing: -0.5px;
+    letter-spacing: -0.02em;
 }
 
 .section-header p {
@@ -473,7 +489,8 @@ img {
 .hero-content h1 {
     font-size: 3.8rem;
     font-weight: 800;
-    line-height: 1.15;
+    line-height: 1.12;
+    letter-spacing: -0.03em;
     margin-bottom: 1.25rem;
     text-shadow: 0 4px 25px rgba(0, 0, 0, 0.55);
 }
@@ -2643,5 +2660,72 @@ img {
         font-size: 0.72rem;
         padding: 0.45rem 0.25rem;
     }
+}
+
+/* ==========================================================================
+   TYPOGRAPHY SYSTEM (kept last so it wins the cascade)
+   • Elegant (Cormorant Garamond italic) → brand + highlighted accent words
+   • Bold    (Montserrat)               → headings, nav, tabs, buttons, labels
+   • Georgia                            → all general / body text
+   ========================================================================== */
+
+/* Bold: headings, titles, interactive labels */
+h1, h2, h3, h4,
+.section-header h2,
+.card-body h3,
+.detail-content h3,
+.detail-content h4,
+.itinerary-body h3,
+.trip-picked-title,
+.trip-plan-empty h3,
+.trip-plan-heading h3,
+.budget-card h3,
+.trip-box h3,
+.saved-trip-info h4,
+.footer-links h4,
+.multi-section-title,
+.navbar a,
+.btn,
+.btn-auth-outline,
+.btn-auth-primary,
+.theme-toggle-btn,
+.exp-tab-btn,
+.auth-tab-btn,
+.auth-submit-btn,
+.category-pills button,
+.budget-filter-title,
+.metric-label {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
+}
+
+/* Elegant: brand mark and accent words */
+.logo,
+.auth-brand,
+.hero-content h1 span,
+.section-header p {
+    font-family: var(--font-elegant);
+    font-style: italic;
+    font-weight: 500;
+    letter-spacing: 0.005em;
+}
+
+/* Highlighted numbers — prices, distance, duration, budget */
+.metric-value,
+#live-distance,
+#live-duration,
+#live-transport-cost,
+#budget-value-display,
+.budget-badge-val {
+    font-family: var(--font-display);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+}
+
+/* Small technical labels — a subtle mono accent */
+.metric-label,
+.route-intel-card small {
+    font-family: var(--font-mono);
+    letter-spacing: 0.03em;
 }
 
