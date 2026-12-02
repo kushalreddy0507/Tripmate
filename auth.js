@@ -7,6 +7,7 @@
 // --- CONSTANTS & LIMITS ---
 const TM_USER_KEY         = 'tm_user';
 const TM_SESSION_KEY      = 'tm_session';
+const TM_SESSION_DURATION_MS = 30 * 60 * 1000;
 const TM_OTP_KEY          = 'tm_otp';
 const TM_OTP_TARGET       = 'tm_otp_target';
 const TM_OTP_TIMESTAMP    = 'tm_otp_timestamp';
@@ -80,8 +81,21 @@ function loadUser() {
 }
 
 function isLoggedIn() {
-    const s = localStorage.getItem(TM_SESSION_KEY);
-    return s ? JSON.parse(s).active === true : false;
+    const raw = localStorage.getItem(TM_SESSION_KEY);
+    if (!raw) return false;
+
+    try {
+        const session = JSON.parse(raw);
+        const loginAt = Number(session.loginAt);
+        if (session.active !== true || !Number.isFinite(loginAt) || Date.now() - loginAt >= TM_SESSION_DURATION_MS) {
+            localStorage.removeItem(TM_SESSION_KEY);
+            return false;
+        }
+        return true;
+    } catch {
+        localStorage.removeItem(TM_SESSION_KEY);
+        return false;
+    }
 }
 
 function startSession() {
@@ -91,7 +105,15 @@ function startSession() {
 function logout() {
     localStorage.removeItem(TM_SESSION_KEY);
     updateNavAuth();
+    openAuthModal('login');
     showToast('👋 You have been logged out.', 'info');
+}
+
+function checkSessionExpiry() {
+    if (!localStorage.getItem(TM_SESSION_KEY) || isLoggedIn()) return;
+    updateNavAuth();
+    openAuthModal('login');
+    showToast('Your 30-minute session has expired. Please log in again.', 'info');
 }
 
 // --- TIME-BASED GREETING & SAFE FORMATTING ---
@@ -222,6 +244,11 @@ function openAuthModal(initialTab = 'login') {
 function closeAuthModal() {
     const modal = authModal();
     if (!modal) return;
+    if (!isLoggedIn()) {
+        modal.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+        return;
+    }
     modal.classList.add('hidden');
     document.body.style.overflow = '';
     resetAuthModal();
@@ -1021,8 +1048,11 @@ document.addEventListener('DOMContentLoaded', () => {
     if (isLoggedIn()) {
         const user = loadUser();
         syncPlannerStartLocation(user?.state, user?.city);
+    } else {
+        openAuthModal('login');
     }
 
     // Keep time-based greeting & clock live while page stays open
     setInterval(updateNavAuth, 30000);
+    setInterval(checkSessionExpiry, 1000);
 });
