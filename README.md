@@ -33,6 +33,18 @@ For local development, copy `.env.example` to `.env.local`, fill in the same val
 
 Passwords are hashed on the server and browser sessions use an HTTP-only cookie. The current version verifies the password only; email and phone ownership checks, password reset, and real email/SMS one-time codes require a configured delivery provider and are not enabled yet.
 
+## 🗺️ Google Places discovery
+
+The trip planner keeps using TripMate's bundled dataset for its budget estimates and adds live Google Places suggestions when a signed-in user selects a destination city. Suggestions can be filtered by Google price level and minimum rating, and can show address, opening hours, phone, website, and a Google Maps link. Google price levels are approximate comparisons, not exact rupee costs or hotel availability.
+
+To enable live suggestions:
+
+1. In Google Cloud, enable **Places API (New)** and create an API key restricted to the Places API.
+2. In Vercel, open **Project Settings → Environment Variables** and set `GOOGLE_MAPS_API_KEY` for Production (and Preview if needed).
+3. Redeploy the project.
+
+Google Maps Platform billing is required. Place results are requested when users search and are not stored in TripMate's database. Keep the key server-side; do not add it to frontend JavaScript or commit it.
+
 ---
 
 ## 🚀 Instant Deployment (Free Online URL)

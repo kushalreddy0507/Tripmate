@@ -1684,6 +1684,299 @@ img {
     margin-right: 0.35rem;
 }
 
+/* Live Google Places discovery inside the trip planner */
+.live-place-discovery {
+    margin: 0 0 1.5rem;
+    padding: 1.35rem;
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    background: var(--bg-alt);
+}
+
+.live-place-heading,
+.live-place-controls,
+.live-place-category-tabs,
+.live-place-price-range {
+    display: flex;
+    align-items: center;
+}
+
+.live-place-heading {
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.live-place-eyebrow {
+    color: var(--primary-color);
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+}
+
+.live-place-heading h3 {
+    margin: 0.3rem 0;
+    color: var(--text-main);
+    font-size: 1.25rem;
+}
+
+.live-place-heading p,
+.live-place-budget-note,
+.live-place-attribution {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+}
+
+.live-place-search-btn {
+    flex: 0 0 auto;
+    min-height: 42px;
+    padding: 0.65rem 1rem;
+}
+
+.live-place-search-btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+
+.live-place-controls {
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.live-place-category-tabs {
+    flex-wrap: wrap;
+    gap: 0.45rem;
+}
+
+.live-place-category-btn {
+    min-height: 40px;
+    padding: 0.55rem 0.8rem;
+    border: 1px solid var(--border-color);
+    border-radius: 999px;
+    background: var(--bg-card);
+    color: var(--text-main);
+    font: inherit;
+    font-size: 0.84rem;
+    font-weight: 650;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.live-place-category-btn:hover,
+.live-place-category-btn.active {
+    border-color: var(--primary-color);
+    background: var(--primary-color);
+    color: #fff;
+}
+
+.live-place-category-btn i {
+    margin-right: 0.3rem;
+}
+
+.live-place-filters {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.live-place-filters label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    color: var(--text-main);
+    font-size: 0.76rem;
+    font-weight: 700;
+}
+
+.live-place-filters select {
+    min-height: 38px;
+    max-width: 145px;
+    padding: 0.45rem 0.55rem;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background: var(--bg-card);
+    color: var(--text-main);
+    font: inherit;
+    font-size: 0.8rem;
+}
+
+.live-place-price-range {
+    gap: 0.35rem;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+}
+
+.live-place-price-range select {
+    width: 112px;
+}
+
+.live-place-budget-note {
+    margin-top: 0.8rem;
+    font-size: 0.76rem;
+}
+
+.live-place-budget-note i {
+    margin-right: 0.25rem;
+    color: var(--primary-color);
+}
+
+.live-place-status {
+    min-height: 1.25rem;
+    margin: 0.9rem 0 0.65rem;
+    color: var(--text-muted);
+    font-size: 0.88rem;
+}
+
+.live-place-status.is-error {
+    color: #dc2626;
+}
+
+.live-place-results {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+    gap: 0.85rem;
+}
+
+.live-place-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    min-width: 0;
+    padding: 1rem;
+    border: 1px solid var(--border-color);
+    border-radius: 13px;
+    background: var(--bg-card);
+    box-shadow: var(--shadow-sm);
+}
+
+.live-place-card h4 {
+    margin: 0;
+    color: var(--text-main);
+    font-size: 1rem;
+    line-height: 1.4;
+}
+
+.live-place-category-label,
+.live-place-rating,
+.live-place-price,
+.live-place-open-state {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    width: fit-content;
+    color: var(--text-muted);
+    font-size: 0.78rem;
+}
+
+.live-place-rating i {
+    color: #eab308;
+}
+
+.live-place-card-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+}
+
+.live-place-card p {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.45rem;
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.82rem;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.live-place-card p i {
+    margin-top: 0.15rem;
+    color: var(--primary-color);
+}
+
+.live-place-open-state.is-open {
+    color: #15803d;
+}
+
+.live-place-open-state.is-closed {
+    color: #b91c1c;
+}
+
+.live-place-card details {
+    color: var(--text-muted);
+    font-size: 0.8rem;
+}
+
+.live-place-card details summary {
+    color: var(--text-main);
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.live-place-hours-list {
+    margin: 0.45rem 0 0;
+    padding-left: 1rem;
+    line-height: 1.6;
+}
+
+.live-place-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    margin-top: auto;
+    padding-top: 0.35rem;
+}
+
+.live-place-actions a {
+    color: var(--primary-color);
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.live-place-actions a:hover {
+    text-decoration: underline;
+}
+
+.live-place-load-more {
+    display: block;
+    margin: 0.9rem auto 0;
+}
+
+.live-place-attribution {
+    margin-top: 0.9rem;
+    text-align: right;
+    font-size: 0.72rem;
+}
+
+.live-place-attribution strong {
+    color: var(--text-main);
+}
+
+@media (max-width: 680px) {
+    .live-place-discovery {
+        padding: 1rem;
+    }
+
+    .live-place-heading {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .live-place-search-btn {
+        align-self: flex-start;
+    }
+
+    .live-place-filters {
+        width: 100%;
+    }
+}
+
 .trip-inclusion-help {
     color: var(--text-muted);
     margin: 0 0 0.85rem;
