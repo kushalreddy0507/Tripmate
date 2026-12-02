@@ -164,14 +164,14 @@ function updateNavAuth() {
         const { greeting, emoji } = getTimeGreeting();
         const timeStr = getFormattedTime();
         const hasLocation = Boolean(user.city && user.state);
-        const locationText = hasLocation ? `${user.city}, ${user.state}` : 'State & City not set';
+        const locationText = hasLocation ? `${user.city}, ${user.state} • ` : '';
 
         if (loggedOutArea) loggedOutArea.classList.add('hidden');
         if (loggedInArea)  loggedInArea.classList.remove('hidden');
         if (userDisplayName) userDisplayName.textContent = `${greeting}, ${firstName}`;
         if (userInitials) userInitials.textContent = getUserInitials(user.name);
         if (profileTrigger) {
-            profileTrigger.title = `${greeting}, ${user.name || firstName} • ${locationText} (${timeStr}) — Click to select State & City`;
+            profileTrigger.title = `${greeting}, ${user.name || firstName} • ${locationText}${timeStr} — Click to view profile`;
         }
 
         if (heroTagline) {
@@ -184,8 +184,9 @@ function updateNavAuth() {
         if (heroLocationBadge) {
             heroLocationBadge.innerHTML = hasLocation
                 ? `<i class="fa-solid fa-location-dot"></i> ${escapeHTML(user.city)}, ${escapeHTML(user.state)}`
-                : `<i class="fa-solid fa-triangle-exclamation"></i> Please select your State &amp; City`;
+                : `<i class="fa-solid fa-compass"></i> Ready to plan your next trip`;
         }
+        document.getElementById('hero-change-location-btn')?.classList.toggle('hidden', !hasLocation);
     } else {
         if (loggedOutArea) loggedOutArea.classList.remove('hidden');
         if (loggedInArea)  loggedInArea.classList.add('hidden');
@@ -258,8 +259,6 @@ function resetAuthModal() {
     });
     // Clear select dropdowns
     document.querySelectorAll('#auth-modal select').forEach(sel => sel.selectedIndex = 0);
-    // Reset profile city select back to disabled state
-    populateCityDropdown('profile-state', 'profile-city', 'profile-location-hint');
     // Hide error messages
     document.querySelectorAll('.auth-error').forEach(el => el.textContent = '');
     // Reset OTP boxes
@@ -522,10 +521,7 @@ function handleSignupComplete() {
     const age    = parseInt(document.getElementById('profile-age')?.value || '0', 10);
     const phone  = document.getElementById('profile-phone')?.value.trim() || '';
     const email  = document.getElementById('profile-email')?.value.trim() || '';
-    const state  = document.getElementById('profile-state')?.value || '';
-    const city   = document.getElementById('profile-city')?.value || '';
     const selectedPayment = document.querySelector('.payment-option.selected');
-    const db = getLocationsDB();
 
     // Validation with limits
     if (!name || name.length < LIMITS.MIN_NAME_LENGTH) {
@@ -543,13 +539,6 @@ function handleSignupComplete() {
     if (!isValidEmail(email)) {
         return showError('signup-profile-error', '❌ Enter a valid email address.');
     }
-    if (!state || !db[state]) {
-        return showError('signup-profile-error', '❌ Please select a valid State / UT from the database.');
-    }
-    const validCity = db[state].some(c => getCityName(c) === city);
-    if (!city || !validCity) {
-        return showError('signup-profile-error', `❌ Please select a City in ${state} from the database.`);
-    }
     if (!selectedPayment) {
         return showError('signup-profile-error', '❌ Please select your preferred payment method.');
     }
@@ -559,8 +548,6 @@ function handleSignupComplete() {
         age,
         phone,
         email,
-        city,
-        state,
         country: 'India',
         password: sessionStorage.getItem('tm_signup_pass'),
         paymentMethod: selectedPayment.dataset.method,
@@ -595,13 +582,12 @@ function handleSignupComplete() {
         if (badgesEl) {
             badgesEl.innerHTML = `
                 <span><i class="fa-solid fa-shield-halved"></i> Verified</span>
-                <span><i class="fa-solid fa-location-dot"></i> ${escapeHTML(city)}, ${escapeHTML(state)}</span>
+                <span><i class="fa-solid fa-user-check"></i> Profile complete</span>
             `;
         }
     }
 
     updateNavAuth();
-    syncPlannerStartLocation(state, city);
     showToast(`${emoji} ${greeting}, ${firstName}! Welcome to TripMate.`, 'success');
 
     // Cleanup session temporary data
@@ -692,13 +678,7 @@ function handleLoginVerifyOTP() {
         }
         const badgesEl = document.getElementById('login-success-badges');
         if (badgesEl) {
-            const locText = (user?.city && user?.state)
-                ? `${user.city}, ${user.state}`
-                : 'Select your State & City';
-            badgesEl.innerHTML = `
-                <span><i class="fa-solid fa-clock"></i> ${escapeHTML(timeStr)}</span>
-                <span><i class="fa-solid fa-location-dot"></i> ${escapeHTML(locText)}</span>
-            `;
+            badgesEl.innerHTML = `<span><i class="fa-solid fa-clock"></i> ${escapeHTML(timeStr)}</span>`;
         }
     }
 
@@ -1015,8 +995,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // 10. OTP 6-box input handling
     initOTPInputs();
 
-    // 11. State & City database selectors (Signup & Logged-in Profile modal)
-    bindStateCitySelectors('profile-state', 'profile-city', 'profile-location-hint');
+    // 11. State & City database selectors (Logged-in Profile modal)
     bindStateCitySelectors('edit-profile-state', 'edit-profile-city', 'edit-location-hint');
 
     // 12. Enter key & Escape shortcuts
