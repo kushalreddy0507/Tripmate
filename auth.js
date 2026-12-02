@@ -12,6 +12,14 @@ const TM_OTP_KEY          = 'tm_otp';
 const TM_OTP_TARGET       = 'tm_otp_target';
 const TM_OTP_TIMESTAMP    = 'tm_otp_timestamp';
 const TM_OTP_ATTEMPTS_KEY = 'tm_otp_attempts';
+const TM_HERO_WALLPAPER_KEY = 'tm_hero_wallpaper_index';
+
+const HERO_WALLPAPERS = [
+    { src: '/wallpapers/paris-sunset.jpg', label: 'Paris at sunset', icon: '🌇', position: 'center 52%' },
+    { src: '/wallpapers/edinburgh.jpg', label: 'Edinburgh skyline', icon: '🏙️', position: 'center 55%' },
+    { src: '/wallpapers/garden-path.webp', label: 'Garden walkway at dusk', icon: '🌿', position: 'center 68%' },
+    { src: '/wallpapers/enchanted-garden.jpg', label: 'Enchanted garden at dusk', icon: '🌳', position: 'center 62%' }
+];
 
 // Validation Limits
 const LIMITS = {
@@ -100,6 +108,7 @@ function isLoggedIn() {
 
 function startSession() {
     localStorage.setItem(TM_SESSION_KEY, JSON.stringify({ active: true, loginAt: Date.now() }));
+    applyHeroWallpaper({ shuffle: true, animate: true });
 }
 
 function logout() {
@@ -166,24 +175,34 @@ function showToast(msg, type = 'success') {
     toast._timer = setTimeout(() => toast.classList.remove('show'), 4000);
 }
 
-// --- LIVE HERO SKY WALLPAPER ---
-function getSkyPeriod(date = new Date()) {
-    const hour = date.getHours();
-    if (hour >= 5 && hour < 12) return { skyPeriod: 'morning', skyLabel: 'Morning Sunrise Sky', skyIcon: '🌅' };
-    if (hour >= 12 && hour < 17) return { skyPeriod: 'afternoon', skyLabel: 'Bright Afternoon Sky', skyIcon: '☀️' };
-    if (hour >= 17 && hour < 20) return { skyPeriod: 'evening', skyLabel: 'Golden Sunset Sky', skyIcon: '🌇' };
-    return { skyPeriod: 'night', skyLabel: 'Starry Full Moon Night', skyIcon: '🌙' };
-}
+// --- PHOTO WALLPAPER ---
+function applyHeroWallpaper({ shuffle = false, animate = false } = {}) {
+    const wallpaperLayer = document.getElementById('hero-live-wallpaper');
+    const savedIndex = Number.parseInt(localStorage.getItem(TM_HERO_WALLPAPER_KEY) || '', 10);
+    const hasSavedWallpaper = Number.isInteger(savedIndex) && savedIndex >= 0 && savedIndex < HERO_WALLPAPERS.length;
+    let index = hasSavedWallpaper ? savedIndex : Math.floor(Math.random() * HERO_WALLPAPERS.length);
 
-function applyHeroTimeWallpaper(date = new Date()) {
-    const heroSection = document.getElementById('home');
-    const { skyPeriod, skyLabel, skyIcon } = getSkyPeriod(date);
-    if (heroSection) {
-        heroSection.setAttribute('data-sky-period', skyPeriod);
+    if (shuffle && hasSavedWallpaper && HERO_WALLPAPERS.length > 1) {
+        index = (savedIndex + 1 + Math.floor(Math.random() * (HERO_WALLPAPERS.length - 1))) % HERO_WALLPAPERS.length;
     }
-    return { skyPeriod, skyLabel, skyIcon };
+
+    localStorage.setItem(TM_HERO_WALLPAPER_KEY, String(index));
+    const wallpaper = HERO_WALLPAPERS[index];
+
+    if (wallpaperLayer) {
+        wallpaperLayer.style.setProperty('--hero-wallpaper-image', `url("${wallpaper.src}")`);
+        wallpaperLayer.style.setProperty('--hero-wallpaper-position', wallpaper.position);
+
+        if (animate) {
+            wallpaperLayer.classList.remove('wallpaper-fade-in');
+            void wallpaperLayer.offsetWidth;
+            wallpaperLayer.classList.add('wallpaper-fade-in');
+            window.setTimeout(() => wallpaperLayer.classList.remove('wallpaper-fade-in'), 950);
+        }
+    }
+
+    return wallpaper;
 }
-window.applyHeroTimeWallpaper = applyHeroTimeWallpaper;
 
 // --- NAVBAR & TOP-LEFT GREETING / AUTH DISPLAY ---
 function updateNavAuth() {
@@ -204,9 +223,9 @@ function updateNavAuth() {
     const now = new Date();
     const { greeting, emoji } = getTimeGreeting(now);
     const timeStr = getFormattedTime(now);
-    const { skyLabel, skyIcon } = applyHeroTimeWallpaper(now);
+    const wallpaper = applyHeroWallpaper();
 
-    if (cornerGreetingIcon) cornerGreetingIcon.textContent = skyIcon;
+    if (cornerGreetingIcon) cornerGreetingIcon.textContent = wallpaper.icon;
 
     if (loggedIn && user) {
         const firstName = getFirstName(user.name);
@@ -222,7 +241,7 @@ function updateNavAuth() {
         }
 
         if (cornerGreetingTitle) cornerGreetingTitle.textContent = `${greeting}, ${firstName}!`;
-        if (cornerGreetingSub) cornerGreetingSub.textContent = `${timeStr} • ${skyLabel}`;
+        if (cornerGreetingSub) cornerGreetingSub.textContent = `${timeStr} • ${wallpaper.label}`;
         if (heroUserStatus) heroUserStatus.classList.remove('hidden');
         if (heroLocationBadge) {
             heroLocationBadge.innerHTML = hasLocation
@@ -235,7 +254,7 @@ function updateNavAuth() {
         if (loggedInArea)  loggedInArea.classList.add('hidden');
 
         if (cornerGreetingTitle) cornerGreetingTitle.textContent = `${emoji} ${greeting}`;
-        if (cornerGreetingSub) cornerGreetingSub.textContent = `${timeStr} • ${skyLabel}`;
+        if (cornerGreetingSub) cornerGreetingSub.textContent = `${timeStr} • ${wallpaper.label}`;
         if (heroUserStatus) heroUserStatus.classList.add('hidden');
     }
 
