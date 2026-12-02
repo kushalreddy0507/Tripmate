@@ -94,6 +94,42 @@ function logout() {
     showToast('👋 You have been logged out.', 'info');
 }
 
+// --- TIME-BASED GREETING & SAFE FORMATTING ---
+function getTimeGreeting(date = new Date()) {
+    const hour = date.getHours();
+    if (hour < 12) {
+        return { greeting: 'Good Morning', emoji: '☀️', period: 'morning' };
+    }
+    if (hour < 17) {
+        return { greeting: 'Good Afternoon', emoji: '🌤️', period: 'afternoon' };
+    }
+    return { greeting: 'Good Evening', emoji: '🌙', period: 'evening' };
+}
+
+function getFormattedTime(date = new Date()) {
+    return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+}
+
+function escapeHTML(str) {
+    return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+function getUserInitials(name) {
+    const parts = (name || 'U').trim().split(/\s+/).filter(Boolean);
+    if (parts.length === 0) return 'U';
+    return (parts[0][0] + (parts[1] ? parts[1][0] : '')).toUpperCase();
+}
+
+function getFirstName(name) {
+    const parts = (name || 'Traveller').trim().split(/\s+/).filter(Boolean);
+    return parts[0] || 'Traveller';
+}
+
 // --- TOAST NOTIFICATION ---
 function showToast(msg, type = 'success') {
     let toast = document.getElementById('tm-toast');
@@ -103,12 +139,12 @@ function showToast(msg, type = 'success') {
         document.body.appendChild(toast);
     }
     toast.className = `tm-toast tm-toast--${type} show`;
-    toast.innerHTML = msg;
+    toast.textContent = msg;
     clearTimeout(toast._timer);
     toast._timer = setTimeout(() => toast.classList.remove('show'), 4000);
 }
 
-// --- NAVBAR AUTH DISPLAY ---
+// --- NAVBAR & HERO GREETING / AUTH DISPLAY ---
 function updateNavAuth() {
     const loggedIn = isLoggedIn();
     const user = loadUser();
@@ -116,19 +152,57 @@ function updateNavAuth() {
     const loggedInArea  = document.getElementById('auth-logged-in');
     const userDisplayName = document.getElementById('user-display-name');
     const userInitials = document.getElementById('user-initials');
+    const profileTrigger = document.getElementById('user-profile-trigger');
+
+    const heroTagline = document.getElementById('hero-tagline');
+    const heroTitle = document.getElementById('hero-title');
+    const heroUserStatus = document.getElementById('hero-user-status');
+    const heroLocationBadge = document.getElementById('hero-location-badge');
 
     if (loggedIn && user) {
+        const firstName = getFirstName(user.name);
+        const { greeting, emoji } = getTimeGreeting();
+        const timeStr = getFormattedTime();
+        const hasLocation = Boolean(user.city && user.state);
+        const locationText = hasLocation ? `${user.city}, ${user.state}` : 'State & City not set';
+
         if (loggedOutArea) loggedOutArea.classList.add('hidden');
         if (loggedInArea)  loggedInArea.classList.remove('hidden');
-        const firstName = (user.name || 'User').split(' ')[0];
-        if (userDisplayName) userDisplayName.textContent = firstName;
-        if (userInitials) {
-            const parts = (user.name || 'U').split(' ');
-            userInitials.textContent = (parts[0][0] + (parts[1] ? parts[1][0] : '')).toUpperCase();
+        if (userDisplayName) userDisplayName.textContent = `${greeting}, ${firstName}`;
+        if (userInitials) userInitials.textContent = getUserInitials(user.name);
+        if (profileTrigger) {
+            profileTrigger.title = `${greeting}, ${user.name || firstName} • ${locationText} (${timeStr}) — Click to select State & City`;
+        }
+
+        if (heroTagline) {
+            heroTagline.textContent = `${emoji} ${greeting}, ${firstName}! • ${timeStr}`;
+        }
+        if (heroTitle) {
+            heroTitle.innerHTML = `${escapeHTML(greeting)}, <span>${escapeHTML(firstName)}!</span>`;
+        }
+        if (heroUserStatus) heroUserStatus.classList.remove('hidden');
+        if (heroLocationBadge) {
+            heroLocationBadge.innerHTML = hasLocation
+                ? `<i class="fa-solid fa-location-dot"></i> ${escapeHTML(user.city)}, ${escapeHTML(user.state)}`
+                : `<i class="fa-solid fa-triangle-exclamation"></i> Please select your State &amp; City`;
         }
     } else {
         if (loggedOutArea) loggedOutArea.classList.remove('hidden');
         if (loggedInArea)  loggedInArea.classList.add('hidden');
+
+        if (heroTagline) heroTagline.textContent = '✨ Explore The World Seamlessly';
+        if (heroTitle) heroTitle.innerHTML = 'Welcome to <span>TripMate!</span>';
+        if (heroUserStatus) heroUserStatus.classList.add('hidden');
+    }
+
+    // Keep profile modal greeting synced if open
+    const profileModal = document.getElementById('profile-location-modal');
+    if (loggedIn && user && profileModal && !profileModal.classList.contains('hidden')) {
+        const { greeting, emoji } = getTimeGreeting();
+        const modalGreeting = document.getElementById('profile-modal-greeting');
+        if (modalGreeting) {
+            modalGreeting.textContent = `${emoji} ${greeting}, ${getFirstName(user.name)}!`;
+        }
     }
 }
 
@@ -152,6 +226,21 @@ function closeAuthModal() {
     resetAuthModal();
 }
 
+function setSignupProgress(currentStep) {
+    const progress = document.getElementById('signup-progress');
+    if (!progress) return;
+    if (currentStep > 3) {
+        progress.classList.add('hidden');
+        return;
+    }
+    progress.classList.remove('hidden');
+    progress.querySelectorAll('.signup-progress-step').forEach(el => {
+        const step = parseInt(el.dataset.step || '0', 10);
+        el.classList.toggle('active', step === currentStep);
+        el.classList.toggle('done', step < currentStep);
+    });
+}
+
 function resetStepPanels() {
     // Hide non-initial steps
     document.querySelectorAll('#login-otp-step, #login-success-step, #signup-otp-step, #signup-profile-step, #signup-success-step')
@@ -159,6 +248,7 @@ function resetStepPanels() {
     // Activate credential steps
     document.getElementById('login-creds-step')?.classList.add('active');
     document.getElementById('signup-creds-step')?.classList.add('active');
+    setSignupProgress(1);
 }
 
 function resetAuthModal() {
@@ -168,6 +258,8 @@ function resetAuthModal() {
     });
     // Clear select dropdowns
     document.querySelectorAll('#auth-modal select').forEach(sel => sel.selectedIndex = 0);
+    // Reset profile city select back to disabled state
+    populateCityDropdown('profile-state', 'profile-city', 'profile-location-hint');
     // Hide error messages
     document.querySelectorAll('.auth-error').forEach(el => el.textContent = '');
     // Reset OTP boxes
@@ -381,6 +473,7 @@ function handleSignupProceed() {
     panel.querySelectorAll('.auth-step').forEach(s => s.classList.remove('active'));
     const otpStep = document.getElementById('signup-otp-step');
     if (otpStep) otpStep.classList.add('active');
+    setSignupProgress(2);
 
     // Render bot bubble
     renderOTPBubble(method, target, otp, 'signup');
@@ -410,6 +503,7 @@ function handleSignupVerifyOTP() {
     panel?.querySelectorAll('.auth-step').forEach(s => s.classList.remove('active'));
     const profileStep = document.getElementById('signup-profile-step');
     if (profileStep) profileStep.classList.add('active');
+    setSignupProgress(3);
 
     // Pre-populate known contact info
     const method = sessionStorage.getItem('tm_signup_method');
@@ -428,9 +522,10 @@ function handleSignupComplete() {
     const age    = parseInt(document.getElementById('profile-age')?.value || '0', 10);
     const phone  = document.getElementById('profile-phone')?.value.trim() || '';
     const email  = document.getElementById('profile-email')?.value.trim() || '';
-    const city   = document.getElementById('profile-city')?.value.trim() || '';
     const state  = document.getElementById('profile-state')?.value || '';
+    const city   = document.getElementById('profile-city')?.value || '';
     const selectedPayment = document.querySelector('.payment-option.selected');
+    const db = getLocationsDB();
 
     // Validation with limits
     if (!name || name.length < LIMITS.MIN_NAME_LENGTH) {
@@ -448,11 +543,12 @@ function handleSignupComplete() {
     if (!isValidEmail(email)) {
         return showError('signup-profile-error', '❌ Enter a valid email address.');
     }
-    if (!city || city.length < 2) {
-        return showError('signup-profile-error', '❌ Please enter your city.');
+    if (!state || !db[state]) {
+        return showError('signup-profile-error', '❌ Please select a valid State / UT from the database.');
     }
-    if (!state) {
-        return showError('signup-profile-error', '❌ Please select your state.');
+    const validCity = db[state].some(c => getCityName(c) === city);
+    if (!city || !validCity) {
+        return showError('signup-profile-error', `❌ Please select a City in ${state} from the database.`);
     }
     if (!selectedPayment) {
         return showError('signup-profile-error', '❌ Please select your preferred payment method.');
@@ -474,22 +570,39 @@ function handleSignupComplete() {
     saveUser(user);
     startSession();
 
+    const firstName = getFirstName(name);
+    const { greeting, emoji } = getTimeGreeting();
+    const timeStr = getFormattedTime();
+
     // Success Screen
     const panel = document.querySelector('[data-tab-panel="signup"]');
     panel?.querySelectorAll('.auth-step').forEach(s => s.classList.remove('active'));
+    setSignupProgress(4);
     const successStep = document.getElementById('signup-success-step');
     if (successStep) {
         successStep.classList.add('active');
-        const parts = name.split(' ');
-        const initials = (parts[0][0] + (parts[1] ? parts[1][0] : '')).toUpperCase();
         const avatarEl = successStep.querySelector('.success-avatar');
-        if (avatarEl) avatarEl.textContent = initials;
-        const nameEl = successStep.querySelector('.success-name');
-        if (nameEl) nameEl.textContent = name.split(' ')[0];
+        if (avatarEl) avatarEl.textContent = getUserInitials(name);
+        const headingEl = document.getElementById('signup-success-heading');
+        if (headingEl) {
+            headingEl.innerHTML = `${escapeHTML(greeting)}, <span class="success-name">${escapeHTML(firstName)}</span>! 🎉`;
+        }
+        const metaEl = document.getElementById('signup-success-meta');
+        if (metaEl) {
+            metaEl.textContent = `${emoji} Account created at ${timeStr}. Start planning your next adventure!`;
+        }
+        const badgesEl = document.getElementById('signup-success-badges');
+        if (badgesEl) {
+            badgesEl.innerHTML = `
+                <span><i class="fa-solid fa-shield-halved"></i> Verified</span>
+                <span><i class="fa-solid fa-location-dot"></i> ${escapeHTML(city)}, ${escapeHTML(state)}</span>
+            `;
+        }
     }
 
     updateNavAuth();
-    showToast(`🎉 Welcome to TripMate, ${name.split(' ')[0]}!`, 'success');
+    syncPlannerStartLocation(state, city);
+    showToast(`${emoji} ${greeting}, ${firstName}! Welcome to TripMate.`, 'success');
 
     // Cleanup session temporary data
     ['tm_signup_method', 'tm_signup_phone', 'tm_signup_email', 'tm_signup_pass', TM_OTP_KEY, TM_OTP_TARGET, TM_OTP_TIMESTAMP, TM_OTP_ATTEMPTS_KEY]
@@ -557,6 +670,9 @@ function handleLoginVerifyOTP() {
 
     startSession();
     const user = loadUser();
+    const firstName = getFirstName(user?.name);
+    const { greeting, emoji } = getTimeGreeting();
+    const timeStr = getFormattedTime();
 
     // Success Screen
     const panel = document.querySelector('[data-tab-panel="login"]');
@@ -564,16 +680,31 @@ function handleLoginVerifyOTP() {
     const successStep = document.getElementById('login-success-step');
     if (successStep) {
         successStep.classList.add('active');
-        const parts = (user?.name || 'User').split(' ');
-        const initials = (parts[0][0] + (parts[1] ? parts[1][0] : '')).toUpperCase();
         const avatarEl = successStep.querySelector('.success-avatar');
-        if (avatarEl) avatarEl.textContent = initials;
-        const nameEl = successStep.querySelector('.success-name');
-        if (nameEl) nameEl.textContent = (user?.name || 'Traveller').split(' ')[0];
+        if (avatarEl) avatarEl.textContent = getUserInitials(user?.name);
+        const headingEl = document.getElementById('login-success-heading');
+        if (headingEl) {
+            headingEl.innerHTML = `${escapeHTML(greeting)}, <span class="success-name">${escapeHTML(firstName)}</span>! 🎉`;
+        }
+        const metaEl = document.getElementById('login-success-meta');
+        if (metaEl) {
+            metaEl.textContent = `${emoji} Signed in at ${timeStr}. You're all set to plan your next adventure.`;
+        }
+        const badgesEl = document.getElementById('login-success-badges');
+        if (badgesEl) {
+            const locText = (user?.city && user?.state)
+                ? `${user.city}, ${user.state}`
+                : 'Select your State & City';
+            badgesEl.innerHTML = `
+                <span><i class="fa-solid fa-clock"></i> ${escapeHTML(timeStr)}</span>
+                <span><i class="fa-solid fa-location-dot"></i> ${escapeHTML(locText)}</span>
+            `;
+        }
     }
 
     updateNavAuth();
-    showToast(`✨ Welcome back, ${(user?.name || 'Traveller').split(' ')[0]}!`, 'success');
+    syncPlannerStartLocation(user?.state, user?.city);
+    showToast(`${emoji} ${greeting}, ${firstName}!`, 'success');
 
     sessionStorage.removeItem(TM_OTP_KEY);
     sessionStorage.removeItem(TM_OTP_TARGET);
@@ -603,47 +734,208 @@ function handleResendOTP() {
 }
 
 // =============================================================================
-// --- STATE & CITY DATASET INTEGRATION ---
+// --- STATE & CITY DATASET INTEGRATION (INDIAN_LOCATIONS) ---
 // =============================================================================
-function populateProfileStateDropdown() {
-    const stateSelect = document.getElementById('profile-state');
-    if (!stateSelect || typeof indianCitiesData === 'undefined') return;
-    stateSelect.innerHTML = '<option value="">— Select State —</option>';
-    Object.keys(indianCitiesData).sort().forEach(state => {
+function getLocationsDB() {
+    return typeof INDIAN_LOCATIONS !== 'undefined' && INDIAN_LOCATIONS ? INDIAN_LOCATIONS : {};
+}
+
+function getCityName(entry) {
+    return typeof entry === 'string' ? entry : (entry?.name || '');
+}
+
+function getDatabaseStats(db = getLocationsDB()) {
+    const states = Object.keys(db);
+    const cityCount = states.reduce((sum, st) => sum + (Array.isArray(db[st]) ? db[st].length : 0), 0);
+    return { stateCount: states.length, cityCount };
+}
+
+function updateLocationHint(hintId, state, city) {
+    const hintEl = document.getElementById(hintId);
+    if (!hintEl) return;
+    const db = getLocationsDB();
+    const { stateCount, cityCount } = getDatabaseStats(db);
+
+    if (stateCount === 0) {
+        hintEl.classList.remove('auth-db-hint--ready');
+        hintEl.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> State &amp; City database could not be loaded.';
+        return;
+    }
+
+    if (!state || !db[state]) {
+        hintEl.classList.remove('auth-db-hint--ready');
+        hintEl.innerHTML = `<i class="fa-solid fa-database"></i> Database loaded: <strong>${stateCount} States/UTs</strong> &amp; <strong>${cityCount} Cities</strong> — select a State first to see its cities.`;
+        return;
+    }
+
+    const cityNames = db[state].map(getCityName).filter(Boolean).sort();
+    if (city && cityNames.includes(city)) {
+        hintEl.classList.add('auth-db-hint--ready');
+        hintEl.innerHTML = `<i class="fa-solid fa-circle-check"></i> Selected from database: <strong>${escapeHTML(city)}, ${escapeHTML(state)}</strong>.`;
+        return;
+    }
+
+    hintEl.classList.remove('auth-db-hint--ready');
+    const preview = cityNames.slice(0, 10).map(escapeHTML).join(', ');
+    const moreText = cityNames.length > 10 ? ` +${cityNames.length - 10} more` : '';
+    hintEl.innerHTML = `<i class="fa-solid fa-map-pin"></i> <strong>${escapeHTML(state)}</strong> (${cityNames.length} ${cityNames.length === 1 ? 'city' : 'cities'} in database): ${preview}${moreText}.`;
+}
+
+function populateStateDropdown(stateSelectId) {
+    const stateSelect = document.getElementById(stateSelectId);
+    const db = getLocationsDB();
+    if (!stateSelect) return;
+
+    stateSelect.innerHTML = '<option value="">— Select State / UT —</option>';
+    Object.keys(db).sort().forEach(state => {
         const opt = document.createElement('option');
         opt.value = state;
-        opt.textContent = state;
+        opt.textContent = `${state} (${db[state].length})`;
         stateSelect.appendChild(opt);
-    });
-
-    // When state changes, filter cities in datalist
-    stateSelect.addEventListener('change', () => {
-        const selectedState = stateSelect.value;
-        populateProfileCityDatalist(selectedState);
     });
 }
 
-function populateProfileCityDatalist(filterState = null) {
-    const datalist = document.getElementById('profile-city-list');
-    if (!datalist || typeof indianCitiesData === 'undefined') return;
-    datalist.innerHTML = '';
+function populateCityDropdown(stateSelectId, citySelectId, hintId, selectedCity = '') {
+    const stateSelect = document.getElementById(stateSelectId);
+    const citySelect = document.getElementById(citySelectId);
+    const db = getLocationsDB();
+    if (!stateSelect || !citySelect) return;
 
-    if (filterState && indianCitiesData[filterState]) {
-        indianCitiesData[filterState].forEach(c => {
-            const opt = document.createElement('option');
-            opt.value = typeof c === 'string' ? c : c.name;
-            datalist.appendChild(opt);
-        });
-    } else {
-        // All cities across India
-        Object.values(indianCitiesData).forEach(cities => {
-            cities.forEach(c => {
-                const opt = document.createElement('option');
-                opt.value = typeof c === 'string' ? c : c.name;
-                datalist.appendChild(opt);
-            });
+    const selectedState = stateSelect.value;
+    if (!selectedState || !db[selectedState]) {
+        citySelect.innerHTML = '<option value="">— First select a state —</option>';
+        citySelect.disabled = true;
+        updateLocationHint(hintId, '', '');
+        return;
+    }
+
+    const cities = db[selectedState].map(getCityName).filter(Boolean).sort();
+    citySelect.innerHTML = `<option value="">— Select City (${cities.length} available) —</option>`;
+    cities.forEach(cityName => {
+        const opt = document.createElement('option');
+        opt.value = cityName;
+        opt.textContent = cityName;
+        citySelect.appendChild(opt);
+    });
+    citySelect.disabled = false;
+
+    if (selectedCity) {
+        const match = cities.find(c => c.toLowerCase() === selectedCity.trim().toLowerCase());
+        if (match) citySelect.value = match;
+    }
+
+    updateLocationHint(hintId, selectedState, citySelect.value);
+}
+
+function bindStateCitySelectors(stateSelectId, citySelectId, hintId) {
+    populateStateDropdown(stateSelectId);
+    populateCityDropdown(stateSelectId, citySelectId, hintId);
+
+    const stateSelect = document.getElementById(stateSelectId);
+    const citySelect = document.getElementById(citySelectId);
+
+    if (stateSelect && !stateSelect.dataset.dbBound) {
+        stateSelect.dataset.dbBound = '1';
+        stateSelect.addEventListener('change', () => {
+            populateCityDropdown(stateSelectId, citySelectId, hintId);
         });
     }
+    if (citySelect && !citySelect.dataset.dbBound) {
+        citySelect.dataset.dbBound = '1';
+        citySelect.addEventListener('change', () => {
+            updateLocationHint(hintId, stateSelect?.value || '', citySelect.value);
+        });
+    }
+}
+
+function syncPlannerStartLocation(state, city, force = false) {
+    if (!state || !city) return;
+    const startState = document.getElementById('start-state');
+    const startCity = document.getElementById('start-city');
+    if (!startState || !startCity) return;
+    if (!force && startState.value) return;
+
+    const hasStateOption = Array.from(startState.options).some(opt => opt.value === state);
+    if (!hasStateOption) return;
+
+    startState.value = state;
+    startState.dispatchEvent(new Event('change'));
+
+    const matchedCity = Array.from(startCity.options).find(
+        opt => opt.value.toLowerCase() === city.toLowerCase()
+    );
+    if (matchedCity) {
+        startCity.value = matchedCity.value;
+        startCity.dispatchEvent(new Event('change'));
+    }
+}
+
+// =============================================================================
+// --- LOGGED-IN PROFILE & LOCATION MODAL ---
+// =============================================================================
+function openProfileLocationModal() {
+    if (!isLoggedIn()) return;
+    const user = loadUser();
+    if (!user) return;
+    const modal = document.getElementById('profile-location-modal');
+    if (!modal) return;
+
+    clearError('profile-location-error');
+    const { greeting, emoji } = getTimeGreeting();
+    const timeStr = getFormattedTime();
+
+    const initialsEl = document.getElementById('profile-modal-initials');
+    const greetingEl = document.getElementById('profile-modal-greeting');
+    const subEl = document.getElementById('profile-modal-sub');
+    if (initialsEl) initialsEl.textContent = getUserInitials(user.name);
+    if (greetingEl) greetingEl.textContent = `${emoji} ${greeting}, ${getFirstName(user.name)}!`;
+    if (subEl) subEl.textContent = `Current time: ${timeStr} • Select your State & City from the database`;
+
+    const stateSelect = document.getElementById('edit-profile-state');
+    const db = getLocationsDB();
+    populateStateDropdown('edit-profile-state');
+    if (stateSelect && user.state) {
+        const matchedState = Object.keys(db).find(s => s.toLowerCase() === user.state.trim().toLowerCase());
+        if (matchedState) stateSelect.value = matchedState;
+    }
+    populateCityDropdown('edit-profile-state', 'edit-profile-city', 'edit-location-hint', user.city || '');
+
+    modal.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+}
+
+function closeProfileLocationModal() {
+    const modal = document.getElementById('profile-location-modal');
+    if (!modal) return;
+    modal.classList.add('hidden');
+    document.body.style.overflow = '';
+    clearError('profile-location-error');
+}
+
+function handleSaveProfileLocation() {
+    clearError('profile-location-error');
+    const user = loadUser();
+    if (!user) return closeProfileLocationModal();
+
+    const db = getLocationsDB();
+    const state = document.getElementById('edit-profile-state')?.value || '';
+    const city = document.getElementById('edit-profile-city')?.value || '';
+
+    if (!state || !db[state]) {
+        return showError('profile-location-error', '❌ Please select a valid State / UT from the database.');
+    }
+    const validCity = db[state].some(c => getCityName(c) === city);
+    if (!city || !validCity) {
+        return showError('profile-location-error', `❌ Please select a City in ${state} from the database.`);
+    }
+
+    user.state = state;
+    user.city = city;
+    saveUser(user);
+    updateNavAuth();
+    syncPlannerStartLocation(state, city, true);
+    closeProfileLocationModal();
+    showToast(`📍 Location updated to ${city}, ${state}!`, 'success');
 }
 
 // =============================================================================
@@ -654,12 +946,19 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('nav-login-btn')?.addEventListener('click', () => openAuthModal('login'));
     document.getElementById('nav-signup-btn')?.addEventListener('click', () => openAuthModal('signup'));
     document.getElementById('nav-logout-btn')?.addEventListener('click', logout);
+    document.getElementById('user-profile-trigger')?.addEventListener('click', openProfileLocationModal);
+    document.getElementById('hero-change-location-btn')?.addEventListener('click', openProfileLocationModal);
 
     // 2. Modal close
     document.getElementById('auth-modal-close')?.addEventListener('click', closeAuthModal);
     document.getElementById('auth-modal')?.addEventListener('click', e => {
         if (e.target.id === 'auth-modal') closeAuthModal();
     });
+    document.getElementById('profile-modal-close')?.addEventListener('click', closeProfileLocationModal);
+    document.getElementById('profile-location-modal')?.addEventListener('click', e => {
+        if (e.target.id === 'profile-location-modal') closeProfileLocationModal();
+    });
+    document.getElementById('save-profile-location-btn')?.addEventListener('click', handleSaveProfileLocation);
 
     // 3. Tab switching
     document.querySelectorAll('.auth-tab-btn').forEach(btn => {
@@ -716,9 +1015,9 @@ document.addEventListener('DOMContentLoaded', () => {
     // 10. OTP 6-box input handling
     initOTPInputs();
 
-    // 11. Profile State dropdown & City datalist
-    populateProfileStateDropdown();
-    populateProfileCityDatalist();
+    // 11. State & City database selectors (Signup & Logged-in Profile modal)
+    bindStateCitySelectors('profile-state', 'profile-city', 'profile-location-hint');
+    bindStateCitySelectors('edit-profile-state', 'edit-profile-city', 'edit-location-hint');
 
     // 12. Enter key & Escape shortcuts
     document.getElementById('auth-modal')?.addEventListener('keydown', e => {
@@ -734,7 +1033,17 @@ document.addEventListener('DOMContentLoaded', () => {
             if (activeStep.id === 'login-otp-step')    document.getElementById('login-verify-otp-btn')?.click();
         }
     });
+    document.getElementById('profile-location-modal')?.addEventListener('keydown', e => {
+        if (e.key === 'Escape') closeProfileLocationModal();
+    });
 
-    // 13. Sync Navbar on startup
+    // 13. Sync Navbar, Hero Greeting & Planner start location on startup
     updateNavAuth();
+    if (isLoggedIn()) {
+        const user = loadUser();
+        syncPlannerStartLocation(user?.state, user?.city);
+    }
+
+    // Keep time-based greeting & clock live while page stays open
+    setInterval(updateNavAuth, 30000);
 });

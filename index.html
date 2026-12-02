@@ -13,7 +13,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <!-- Stylesheet -->
     <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="auth.css">
+    <link rel="stylesheet" href="auth.css?v=2">
 </head>
 
 <body>
@@ -56,8 +56,10 @@
                 </div>
                 <!-- Logged-in state -->
                 <div id="auth-logged-in" class="user-pill hidden">
-                    <div class="user-pill-avatar" id="user-initials">U</div>
-                    <span id="user-display-name">User</span>
+                    <button type="button" id="user-profile-trigger" class="user-pill-trigger" title="View profile &amp; select State/City">
+                        <div class="user-pill-avatar" id="user-initials">U</div>
+                        <span id="user-display-name">User</span>
+                    </button>
                     <button id="nav-logout-btn" class="pill-logout-btn" title="Logout">
                         <i class="fa-solid fa-arrow-right-from-bracket"></i>
                     </button>
@@ -71,9 +73,15 @@
         <!-- HERO SECTION -->
         <section id="home" class="hero-section">
             <div class="hero-content">
-                <span class="hero-tagline">✨ Explore The World Seamlessly</span>
-                <h1>Welcome to <span>TripMate!</span></h1>
-                <p>Your journey begins here. Create personalized itineraries, manage your travel expenses, and discover unforgettable destinations.</p>
+                <span class="hero-tagline" id="hero-tagline">✨ Explore The World Seamlessly</span>
+                <h1 id="hero-title">Welcome to <span>TripMate!</span></h1>
+                <p id="hero-subtitle">Your journey begins here. Create personalized itineraries, manage your travel expenses, and discover unforgettable destinations.</p>
+                <div id="hero-user-status" class="hero-user-status hidden">
+                    <span id="hero-location-badge"><i class="fa-solid fa-location-dot"></i> Select your State &amp; City</span>
+                    <button type="button" id="hero-change-location-btn" class="hero-location-edit-btn">
+                        <i class="fa-solid fa-pen-to-square"></i> Select State / City
+                    </button>
+                </div>
                 <div class="hero-actions">
                     <a href="#planner" class="btn btn-primary"><i class="fa-solid fa-paper-plane"></i> Plan Your Trip</a>
                     <a href="#explore" class="btn btn-secondary">Explore Places</a>
@@ -667,8 +675,9 @@
                             <div class="success-avatar">U</div>
                             <div class="success-check"><i class="fa-solid fa-check"></i></div>
                         </div>
-                        <h3>Welcome back, <span class="success-name">Traveller</span>! 🎉</h3>
-                        <p>You're all set to plan your next adventure.</p>
+                        <h3 id="login-success-heading">Good Morning, <span class="success-name">Traveller</span>! 🎉</h3>
+                        <p id="login-success-meta">You're all set to plan your next adventure.</p>
+                        <div class="success-badges" id="login-success-badges"></div>
                         <button class="btn auth-submit-btn" id="login-done-btn">
                             <i class="fa-solid fa-compass"></i> Let's Explore!
                         </button>
@@ -681,6 +690,14 @@
                  SIGNUP PANEL
             ============================================================= -->
             <div class="auth-tab-panel" data-tab-panel="signup">
+
+                <div class="signup-progress" id="signup-progress" aria-label="Sign up steps">
+                    <span class="signup-progress-step active" data-step="1">1. Account</span>
+                    <span class="signup-progress-sep">›</span>
+                    <span class="signup-progress-step" data-step="2">2. OTP</span>
+                    <span class="signup-progress-sep">›</span>
+                    <span class="signup-progress-step" data-step="3">3. State &amp; City</span>
+                </div>
 
                 <!-- Step 1: Credentials -->
                 <div class="auth-step active" id="signup-creds-step">
@@ -780,15 +797,21 @@
                             <input type="email" id="profile-email" placeholder="you@example.com">
                         </div>
                         <div class="auth-field">
-                            <label><i class="fa-solid fa-city"></i> City</label>
-                            <input type="text" id="profile-city" placeholder="Mumbai" list="profile-city-list" autocomplete="off">
-                            <datalist id="profile-city-list"></datalist>
+                            <label for="profile-state"><i class="fa-solid fa-map"></i> State / UT</label>
+                            <select id="profile-state" class="auth-select">
+                                <option value="">— Select State / UT —</option>
+                            </select>
                         </div>
                         <div class="auth-field">
-                            <label><i class="fa-solid fa-map"></i> State</label>
-                            <select id="profile-state" class="auth-select">
-                                <option value="">— Select State —</option>
+                            <label for="profile-city"><i class="fa-solid fa-city"></i> City</label>
+                            <select id="profile-city" class="auth-select" disabled>
+                                <option value="">— First select a state —</option>
                             </select>
+                        </div>
+                        <div class="auth-field auth-field--full">
+                            <div id="profile-location-hint" class="auth-db-hint">
+                                <i class="fa-solid fa-database"></i> Loading State &amp; City database...
+                            </div>
                         </div>
                         <div class="auth-field auth-field--full">
                             <label><i class="fa-solid fa-globe"></i> Country</label>
@@ -838,9 +861,9 @@
                             <div class="success-avatar">U</div>
                             <div class="success-check"><i class="fa-solid fa-check"></i></div>
                         </div>
-                        <h3>Account created, <span class="success-name">Traveller</span>! 🎉</h3>
-                        <p>Your TripMate account is ready. Start planning your next adventure!</p>
-                        <div class="success-badges">
+                        <h3 id="signup-success-heading">Good Morning, <span class="success-name">Traveller</span>! 🎉</h3>
+                        <p id="signup-success-meta">Your TripMate account is ready. Start planning your next adventure!</p>
+                        <div class="success-badges" id="signup-success-badges">
                             <span><i class="fa-solid fa-shield-halved"></i> Verified</span>
                             <span><i class="fa-solid fa-map-location-dot"></i> India Explorer</span>
                         </div>
@@ -855,6 +878,49 @@
         </div><!-- end .auth-card -->
     </div><!-- end #auth-modal -->
 
+    <!-- =====================================================================
+         LOGGED-IN PROFILE & STATE/CITY DATABASE MODAL
+    ====================================================================== -->
+    <div id="profile-location-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Traveler Profile & Location">
+        <div class="auth-card auth-card--compact">
+            <button class="auth-modal-close" id="profile-modal-close" aria-label="Close">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="profile-modal-header">
+                <div class="user-pill-avatar profile-modal-avatar" id="profile-modal-initials">U</div>
+                <div>
+                    <h3 id="profile-modal-greeting" class="auth-step-title">Good Morning, Traveller!</h3>
+                    <p id="profile-modal-sub" class="auth-step-sub" style="margin-bottom:0;">Select your State &amp; City from the TripMate database</p>
+                </div>
+            </div>
+
+            <div class="auth-field" style="margin-top: 1rem;">
+                <label for="edit-profile-state"><i class="fa-solid fa-map"></i> State / UT</label>
+                <select id="edit-profile-state" class="auth-select">
+                    <option value="">— Select State / UT —</option>
+                </select>
+            </div>
+
+            <div class="auth-field">
+                <label for="edit-profile-city"><i class="fa-solid fa-city"></i> City</label>
+                <select id="edit-profile-city" class="auth-select" disabled>
+                    <option value="">— First select a state —</option>
+                </select>
+            </div>
+
+            <div id="edit-location-hint" class="auth-db-hint" style="margin-bottom: 0.75rem;">
+                <i class="fa-solid fa-database"></i> Loading State &amp; City database...
+            </div>
+
+            <p class="auth-error" id="profile-location-error"></p>
+
+            <button type="button" class="btn auth-submit-btn" id="save-profile-location-btn">
+                <i class="fa-solid fa-check"></i> Save State &amp; City
+            </button>
+        </div>
+    </div>
+
     <!-- TOAST NOTIFICATION -->
     <div id="tm-toast" class="tm-toast" aria-live="polite"></div>
 
@@ -863,7 +929,7 @@
     <script src="places-data.js"></script>
     <script src="city-experiences-data.js"></script>
     <script src="script.js"></script>
-    <script src="auth.js"></script>
+    <script src="auth.js?v=2"></script>
 </body>
 
 </html>
