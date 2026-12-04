@@ -342,6 +342,15 @@ textarea:focus,
     box-shadow: 0 0 0 3px rgba(200, 169, 106, 0.24);
 }
 
+.otp-digit:focus {
+    border-color: var(--champagne-dark);
+    box-shadow: 0 0 0 3px rgba(200, 169, 106, 0.24);
+}
+
+.otp-digit.shake {
+    border-color: var(--dusty-rose);
+}
+
 .contact-method-option span {
     min-height: 44px;
     border-radius: 10px;
@@ -524,6 +533,7 @@ textarea:focus,
 
 .rating-badge i,
 .m-label i,
+.trip-picked-rating,
 .live-place-category-label,
 .live-place-eyebrow,
 .trip-plan-eyebrow,
@@ -896,6 +906,14 @@ tbody tr:hover {
     color: var(--sage-muted);
 }
 
+.modal-close:hover,
+.auth-modal-close:hover {
+    border-color: var(--champagne);
+    background: var(--champagne-pale);
+    color: var(--emerald);
+    transform: translateY(-1px);
+}
+
 .auth-subtitle,
 .auth-step-sub,
 .auth-field label,
@@ -917,6 +935,10 @@ tbody tr:hover {
     padding: 0.45rem 0.65rem;
     background: var(--pale-rose);
     color: var(--dark-rose);
+}
+
+.auth-card .auth-error:empty {
+    display: none;
 }
 
 .auth-db-hint.auth-db-hint--ready,
