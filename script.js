@@ -4,34 +4,6 @@
 
 document.addEventListener('DOMContentLoaded', () => {
     // --------------------------------------------------------------------------
-    // 1. Theme Switcher (Sunset Horizon vs Midnight Luxury)
-    // --------------------------------------------------------------------------
-    const themeButtons = document.querySelectorAll('.theme-toggle-btn');
-    const savedTheme = localStorage.getItem('tripmate_theme') || 'sunset';
-
-    function applyTheme(theme) {
-        document.documentElement.setAttribute('data-theme', theme);
-        localStorage.setItem('tripmate_theme', theme);
-
-        themeButtons.forEach(btn => {
-            if (btn.getAttribute('data-set-theme') === theme) {
-                btn.classList.add('active');
-            } else {
-                btn.classList.remove('active');
-            }
-        });
-    }
-
-    applyTheme(savedTheme);
-
-    themeButtons.forEach(btn => {
-        btn.addEventListener('click', () => {
-            const chosenTheme = btn.getAttribute('data-set-theme');
-            applyTheme(chosenTheme);
-        });
-    });
-
-    // --------------------------------------------------------------------------
     // 2. Dataset Management & Dynamic Rendering (Kaggle 335 Places)
     // --------------------------------------------------------------------------
     const dataset = typeof PLACES_DATA !== 'undefined' ? PLACES_DATA : [];
@@ -247,12 +219,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 <div class="card-body">
                     <div class="card-meta-row">
                         <span class="rating-badge"><i class="fa-solid fa-star"></i> ${place.rating}</span>
-                        <span class="fee-badge" style="background: rgba(16, 185, 129, 0.15); color: #10b981; font-weight: 700; border: 1px solid rgba(16, 185, 129, 0.3); border-radius: 6px; padding: 0.2rem 0.5rem; font-size: 0.78rem;">
+                        <span class="fee-badge">
                             <i class="fa-solid fa-ticket"></i> ${place.fee}
                         </span>
                     </div>
                     <h3>${place.name}</h3>
-                    <p><i class="fa-solid fa-location-dot" style="color: var(--primary-color);"></i> ${place.city}, ${place.state}</p>
+                    <p><i class="fa-solid fa-location-dot"></i> ${place.city}, ${place.state}</p>
                     <div class="card-specs">
                         <span><i class="fa-regular fa-clock"></i> ${place.time}</span>
                         <span><i class="fa-solid fa-sun"></i> ${place.best_time}</span>
@@ -277,21 +249,21 @@ document.addEventListener('DOMContentLoaded', () => {
                 </div>
                 <div class="card-body">
                     <div class="card-meta-row">
-                        <span class="rating-badge" style="background: rgba(168, 85, 247, 0.15); color: #a855f7;"><i class="fa-solid fa-star"></i> ${pt.rating}</span>
-                        <span class="fee-badge" style="background: rgba(236, 72, 153, 0.15); color: #ec4899; font-weight: 700; border: 1px solid rgba(236, 72, 153, 0.3); border-radius: 6px; padding: 0.2rem 0.5rem; font-size: 0.78rem;">
+                        <span class="rating-badge"><i class="fa-solid fa-star"></i> ${pt.rating}</span>
+                        <span class="fee-badge">
                             <i class="fa-solid fa-champagne-glasses"></i> ${pt.cost}
                         </span>
                     </div>
                     <h3>${pt.name}</h3>
-                    <p><i class="fa-solid fa-map-pin" style="color: #ec4899;"></i> ${pt.location}</p>
-                    <p style="font-size: 0.8rem; color: var(--text-muted); line-height: 1.4; margin: 0.4rem 0;">
-                        <i class="fa-solid fa-music" style="color: #a855f7;"></i> ${pt.vibe}
+                    <p><i class="fa-solid fa-map-pin"></i> ${pt.location}</p>
+                    <p class="card-supporting-copy">
+                        <i class="fa-solid fa-music"></i> ${pt.vibe}
                     </p>
                     <div class="card-specs">
                         <span><i class="fa-regular fa-clock"></i> ${pt.timing}</span>
                         <span><i class="fa-solid fa-users"></i> ${pt.stags_allowed}</span>
                     </div>
-                    <button class="card-btn-view" data-action="view-party" data-id="${pt.id}" style="background: linear-gradient(135deg, #a855f7, #ec4899); color: #fff;">
+                    <button class="card-btn-view" data-action="view-party" data-id="${pt.id}">
                         <span>View Vibe & Entry Info</span>
                         <i class="fa-solid fa-arrow-right"></i>
                     </button>
@@ -313,20 +285,20 @@ document.addEventListener('DOMContentLoaded', () => {
                 </div>
                 <div class="card-body">
                     <div class="card-meta-row">
-                        <span class="rating-badge" style="background: rgba(2, 132, 199, 0.15); color: #0284c7;"><i class="fa-solid fa-star"></i> ${st.rating}</span>
-                        <span class="fee-badge" style="background: rgba(14, 165, 233, 0.15); color: #0284c7; font-weight: 800; border: 1px solid rgba(14, 165, 233, 0.3); border-radius: 6px; padding: 0.2rem 0.5rem; font-size: 0.82rem;">
+                        <span class="rating-badge"><i class="fa-solid fa-star"></i> ${st.rating}</span>
+                        <span class="fee-badge">
                             <i class="fa-solid fa-tag"></i> ${st.price}
                         </span>
                     </div>
                     <h3>${st.name}</h3>
-                    <p><i class="fa-solid fa-location-dot" style="color: #0284c7;"></i> ${st.location}</p>
-                    <p style="font-size: 0.8rem; font-weight: 600; color: var(--text-main); margin: 0.3rem 0;">
-                        <i class="fa-solid fa-bed" style="color: #0284c7;"></i> ${st.room_info}
+                    <p><i class="fa-solid fa-location-dot"></i> ${st.location}</p>
+                    <p class="card-supporting-copy">
+                        <i class="fa-solid fa-bed"></i> ${st.room_info}
                     </p>
                     <div class="card-amenities-tags">
                         ${amenityTagsHTML}
                     </div>
-                    <button class="card-btn-view" data-action="view-stay" data-id="${st.id}" style="background: linear-gradient(135deg, #0284c7, #0d9488); color: #fff;">
+                    <button class="card-btn-view" data-action="view-stay" data-id="${st.id}">
                         <span>View Stay & Amenities</span>
                         <i class="fa-solid fa-arrow-right"></i>
                     </button>
@@ -347,10 +319,10 @@ document.addEventListener('DOMContentLoaded', () => {
         // Handle completely empty results
         if (totalItemsCount === 0) {
             grid.innerHTML = `
-                <div style="grid-column: 1 / -1; text-align: center; padding: 4rem 1.5rem; background: var(--bg-card); border-radius: 16px; border: 1px dashed var(--border-color);">
-                    <i class="fa-solid fa-filter-circle-xmark" style="font-size: 3rem; color: var(--text-muted); margin-bottom: 1rem;"></i>
-                    <h3 style="color: var(--secondary-color); margin-bottom: 0.5rem;">No places, party spots, or stays found within this budget</h3>
-                    <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Try sliding the budget limit higher, resetting your filters, or picking another city.</p>
+                <div class="explore-empty-state">
+                    <i class="fa-solid fa-filter-circle-xmark"></i>
+                    <h3>No places, party spots, or stays found within this budget</h3>
+                    <p>Try sliding the budget limit higher, resetting your filters, or picking another city.</p>
                     <button id="empty-reset-btn" class="btn btn-primary"><i class="fa-solid fa-rotate-left"></i> Reset All Filters</button>
                 </div>
             `;
@@ -370,7 +342,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (places.length > 0) {
                 htmlBuffer += `
                     <div class="multi-section-header">
-                        <h3 class="multi-section-title"><i class="fa-solid fa-landmark" style="color: var(--primary-color);"></i> 1. Top Places to Visit in ${cityName}</h3>
+                        <h3 class="multi-section-title"><i class="fa-solid fa-landmark"></i> 1. Top Places to Visit in ${cityName}</h3>
                         <span class="multi-section-count">${places.length} Attractions</span>
                     </div>
                 `;
@@ -381,8 +353,8 @@ document.addEventListener('DOMContentLoaded', () => {
             if (party.length > 0) {
                 htmlBuffer += `
                     <div class="multi-section-header">
-                        <h3 class="multi-section-title"><i class="fa-solid fa-martini-glass-citrus" style="color: #ec4899;"></i> 2. Party & Nightlife in ${cityName}</h3>
-                        <span class="multi-section-count" style="background: rgba(236, 72, 153, 0.15); color: #ec4899;">${party.length} Clubs & Pubs</span>
+                        <h3 class="multi-section-title"><i class="fa-solid fa-martini-glass-citrus"></i> 2. Party & Nightlife in ${cityName}</h3>
+                        <span class="multi-section-count">${party.length} Clubs & Pubs</span>
                     </div>
                 `;
                 htmlBuffer += party.map(pt => createPartyCardHTML(pt)).join('');
@@ -392,8 +364,8 @@ document.addEventListener('DOMContentLoaded', () => {
             if (stays.length > 0) {
                 htmlBuffer += `
                     <div class="multi-section-header">
-                        <h3 class="multi-section-title"><i class="fa-solid fa-bed" style="color: #0284c7;"></i> 3. Accommodations & Stays in ${cityName}</h3>
-                        <span class="multi-section-count" style="background: rgba(2, 132, 199, 0.15); color: #0284c7;">${stays.length} Stays & Villas</span>
+                        <h3 class="multi-section-title"><i class="fa-solid fa-bed"></i> 3. Accommodations & Stays in ${cityName}</h3>
+                        <span class="multi-section-count">${stays.length} Stays & Villas</span>
                     </div>
                 `;
                 htmlBuffer += stays.map(st => createStayCardHTML(st)).join('');
@@ -828,7 +800,7 @@ document.addEventListener('DOMContentLoaded', () => {
             badgeEl.className = 'card-badge badge-party';
             badgeEl.innerHTML = `<i class="fa-solid fa-martini-glass-citrus"></i> ${item.type}`;
             zoneEl.textContent = `Party & Nightlife • ${item.city}`;
-            locEl.innerHTML = `<i class="fa-solid fa-location-dot" style="color: #ec4899;"></i> ${item.location || item.city + ', ' + item.state}`;
+            locEl.innerHTML = `<i class="fa-solid fa-location-dot"></i> ${item.location || item.city + ', ' + item.state}`;
             
             feeEl.textContent = item.cost;
             timeEl.textContent = item.timing || '8 PM – 3 AM';
@@ -841,13 +813,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (modalPlanTripBtn) {
                 modalPlanTripBtn.innerHTML = `<i class="fa-solid fa-champagne-glasses"></i> Add to Party Itinerary`;
-                modalPlanTripBtn.style.background = 'linear-gradient(135deg, #a855f7, #ec4899)';
             }
         } else if (expType === 'stay') {
             badgeEl.className = 'card-badge badge-stay';
             badgeEl.innerHTML = item.sub_type_label;
             zoneEl.textContent = `Accommodation & Stay • ${item.city}`;
-            locEl.innerHTML = `<i class="fa-solid fa-location-dot" style="color: #0284c7;"></i> ${item.location || item.city + ', ' + item.state}`;
+            locEl.innerHTML = `<i class="fa-solid fa-location-dot"></i> ${item.location || item.city + ', ' + item.state}`;
 
             feeEl.textContent = item.price;
             timeEl.textContent = item.room_info || '1-2 Guests';
@@ -860,7 +831,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (modalPlanTripBtn) {
                 modalPlanTripBtn.innerHTML = `<i class="fa-solid fa-bed"></i> Book / Reserve This Stay`;
-                modalPlanTripBtn.style.background = 'linear-gradient(135deg, #0284c7, #0d9488)';
             }
         } else {
             // Standard Sightseeing Place
@@ -1209,14 +1179,14 @@ document.addEventListener('DOMContentLoaded', () => {
         // Update header route indicators
         if (routeFrom) {
             routeFrom.innerHTML = startCity ? 
-                `<i class="fa-solid fa-circle-dot" style="color: #10b981;"></i> ${startCity} (${startState})` : 
-                `<i class="fa-solid fa-circle-dot" style="color: #10b981;"></i> Select Starting Point`;
+                `<i class="fa-solid fa-circle-dot"></i> ${startCity} (${startState})` :
+                `<i class="fa-solid fa-circle-dot"></i> Select Starting Point`;
         }
 
         if (routeTo) {
             routeTo.innerHTML = destCity ? 
-                `<i class="fa-solid fa-location-dot" style="color: #ef4444;"></i> ${destCity} (${destState})` : 
-                `<i class="fa-solid fa-location-dot" style="color: #ef4444;"></i> Select Destination`;
+                `<i class="fa-solid fa-location-dot"></i> ${destCity} (${destState})` :
+                `<i class="fa-solid fa-location-dot"></i> Select Destination`;
         }
 
         if (!startState || !startCity || !destState || !destCity) {

@@ -1,0 +1,1059 @@
+/* TripMate editorial travel theme — shared tokens and presentation layer */
+:root,
+[data-theme="sunset"],
+[data-theme="midnight"] {
+    color-scheme: light;
+
+    --ivory: #FAF7F2;
+    --cream: #F3EDE2;
+    --white: #FFFFFF;
+    --emerald: #0F4C3A;
+    --emerald-hover: #1E6B53;
+    --emerald-dark: #0A3628;
+    --champagne: #C8A96A;
+    --champagne-pale: #E6D3A3;
+    --champagne-dark: #A8883F;
+    --bronze: #74551F;
+    --ink: #1C2B26;
+    --sage: #6B7A72;
+    --sage-muted: #5C6A62;
+    --warm-border: #E4D9C3;
+    --soft-gray: #D9D6CE;
+    --dusty-rose: #C98B8B;
+    --pale-rose: #F0DCDC;
+    --dark-rose: #853D42;
+
+    /* Compatibility names used throughout the existing TripMate styles. */
+    --primary-color: var(--emerald);
+    --primary-hover: var(--emerald-hover);
+    --primary-light: var(--champagne-pale);
+    --secondary-color: var(--ink);
+    --accent-color: var(--champagne);
+    --success-color: var(--sage);
+    --text-main: var(--ink);
+    --text-muted: var(--sage-muted);
+    --bg-image: none;
+    --bg-overlay: none;
+    --bg-main: var(--ivory);
+    --bg-card: var(--white);
+    --bg-alt: var(--cream);
+    --border-color: var(--warm-border);
+    --border-radius: 14px;
+    --header-bg: rgba(255, 255, 255, 0.96);
+    --footer-bg: var(--emerald-dark);
+    --input-bg: var(--cream);
+    --card-shadow: 0 10px 28px rgba(28, 43, 38, 0.07);
+    --hero-overlay: linear-gradient(90deg, rgba(10, 54, 40, 0.70), rgba(10, 54, 40, 0.28));
+    --shadow-sm: 0 3px 12px rgba(28, 43, 38, 0.055);
+    --shadow-md: 0 12px 30px rgba(28, 43, 38, 0.09);
+    --shadow-lg: 0 18px 38px rgba(28, 43, 38, 0.13);
+    --transition: all 300ms ease;
+    --font-elegant: 'Cormorant Garamond', Georgia, serif;
+    --font-display: 'Inter', Arial, sans-serif;
+    --font-body: 'Inter', Arial, sans-serif;
+    --font-mono: 'Inter', Arial, sans-serif;
+    --font-family: var(--font-body);
+}
+
+html {
+    scroll-padding-top: 6rem;
+}
+
+body {
+    background-color: var(--ivory);
+    background-image: radial-gradient(rgba(116, 85, 31, 0.035) 0.55px, transparent 0.55px);
+    background-size: 6px 6px;
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.7;
+    transition: color 300ms ease, background-color 300ms ease;
+}
+
+button,
+input,
+select,
+textarea {
+    font-family: var(--font-body);
+}
+
+button,
+input[type="button"],
+input[type="submit"],
+input[type="reset"] {
+    min-height: 44px;
+}
+
+h1,
+h2,
+h3,
+h4,
+.section-header h2,
+.card-body h3,
+.detail-content h3,
+.detail-content h4,
+.itinerary-body h3,
+.trip-plan-heading h3,
+.trip-plan-empty h3,
+.budget-card h3,
+.trip-box h3,
+.saved-trip-info h4,
+.multi-section-title,
+.live-place-heading h3,
+.auth-card h2,
+.auth-card h3,
+.profile-modal-header h3 {
+    color: var(--emerald);
+    font-family: var(--font-elegant);
+    font-style: normal;
+    font-weight: 500;
+    letter-spacing: -0.025em;
+    line-height: 1.12;
+}
+
+.section {
+    max-width: 1240px;
+    padding: 5.5rem 1.5rem;
+}
+
+.section-alt {
+    max-width: 100%;
+    padding-right: max(1.5rem, calc((100% - 1240px) / 2 + 1.5rem));
+    padding-left: max(1.5rem, calc((100% - 1240px) / 2 + 1.5rem));
+    background: var(--cream);
+    border-color: var(--warm-border);
+    backdrop-filter: none;
+}
+
+.section-header {
+    margin-bottom: 3rem;
+}
+
+.section-header h2 {
+    max-width: 920px;
+    margin: 0 auto 0.75rem;
+    color: var(--emerald);
+    font-size: clamp(2rem, 4vw, 3.25rem);
+    font-weight: 500;
+    letter-spacing: -0.035em;
+}
+
+.section-header p {
+    max-width: 760px;
+    margin: 0 auto;
+    color: var(--sage-muted);
+    font-family: var(--font-body);
+    font-size: 1rem;
+    font-style: normal;
+    line-height: 1.7;
+}
+
+.header {
+    background: var(--header-bg);
+    border-bottom: 1px solid var(--warm-border);
+    box-shadow: 0 2px 10px rgba(28, 43, 38, 0.04);
+    backdrop-filter: blur(14px);
+}
+
+.nav-container {
+    max-width: 1240px;
+    min-height: 76px;
+}
+
+.logo,
+.logo span,
+.logo i {
+    color: var(--emerald);
+    font-family: var(--font-elegant);
+    font-size: 1.8rem;
+    font-style: normal;
+    font-weight: 600;
+}
+
+.logo i {
+    color: var(--champagne-dark);
+    font-size: 1.35rem;
+}
+
+.navbar a {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    color: var(--sage-muted);
+    font-family: var(--font-body);
+    font-size: 0.86rem;
+    font-weight: 500;
+}
+
+.navbar a:hover,
+.navbar a.active {
+    color: var(--emerald);
+}
+
+.navbar a::after {
+    bottom: 0;
+    height: 2px;
+    background: var(--champagne);
+}
+
+.navbar a.active::after,
+.navbar a:hover::after {
+    width: 100%;
+}
+
+.theme-switch-wrapper {
+    display: none;
+}
+
+.btn,
+.btn-auth-outline,
+.btn-auth-primary,
+.auth-submit-btn,
+.theme-toggle-btn,
+.exp-tab-btn,
+.auth-tab-btn,
+.category-pills button,
+.budget-pill,
+.budget-clear-btn,
+.live-place-category-btn,
+.live-place-detail-toggle,
+.btn-text,
+.ownership-btn,
+.transport-btn,
+.trip-inclusion-option,
+.payment-option,
+.card-btn-view,
+.modal-close,
+.auth-modal-close,
+.user-pill button,
+.search-sugg-item,
+.load-more-btn,
+.pill-logout-btn,
+.toggle-pw-btn {
+    min-height: 44px;
+    font-family: var(--font-body);
+    font-weight: 600;
+    transition: all 300ms ease;
+}
+
+.btn,
+.btn-auth-outline,
+.btn-auth-primary,
+.auth-submit-btn,
+.exp-tab-btn,
+.auth-tab-btn,
+.category-pills button,
+.budget-pill,
+.budget-clear-btn,
+.live-place-category-btn,
+.ownership-btn,
+.transport-btn,
+.trip-inclusion-option,
+.payment-option,
+.live-place-detail-toggle {
+    border-radius: 10px;
+}
+
+.btn-primary,
+.btn-auth-primary,
+.auth-submit-btn {
+    border: 1px solid var(--emerald);
+    background: var(--emerald);
+    color: var(--ivory);
+    box-shadow: 0 4px 12px rgba(15, 76, 58, 0.12);
+}
+
+.btn-primary:hover,
+.btn-auth-primary:hover,
+.auth-submit-btn:hover {
+    border-color: var(--emerald-hover);
+    background: var(--emerald-hover);
+    color: var(--white);
+    box-shadow: 0 7px 17px rgba(15, 76, 58, 0.18);
+    transform: translateY(-1px);
+}
+
+.btn-secondary,
+.btn-auth-outline {
+    border: 1px solid var(--emerald);
+    background: transparent;
+    color: var(--emerald);
+    backdrop-filter: none;
+}
+
+.btn-secondary:hover,
+.btn-auth-outline:hover {
+    border-color: var(--emerald-hover);
+    background: var(--emerald-hover);
+    color: var(--white);
+}
+
+button:disabled,
+input:disabled,
+select:disabled,
+textarea:disabled {
+    border-color: var(--soft-gray);
+    background-color: var(--soft-gray);
+    color: var(--sage-muted);
+    opacity: 0.66;
+}
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+select,
+textarea {
+    min-height: 44px;
+    border-color: var(--warm-border);
+    border-radius: 10px;
+    background-color: var(--cream);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 0.92rem;
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: var(--sage-muted);
+    opacity: 0.8;
+}
+
+input:focus,
+select:focus,
+textarea:focus,
+button:focus-visible,
+a:focus-visible,
+.search-sugg-item:focus-visible {
+    outline: 2px solid var(--champagne-dark);
+    outline-offset: 2px;
+}
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus,
+select:focus,
+textarea:focus,
+.phone-input-wrap:focus-within {
+    border-color: var(--champagne-dark);
+    box-shadow: 0 0 0 3px rgba(200, 169, 106, 0.24);
+}
+
+.auth-field input:focus,
+.auth-field select:focus {
+    border-color: var(--champagne-dark);
+    background: var(--cream);
+    box-shadow: 0 0 0 3px rgba(200, 169, 106, 0.24);
+}
+
+.contact-method-option span {
+    min-height: 44px;
+    border-radius: 10px;
+}
+
+.contact-method-option input:checked + span {
+    border-color: var(--champagne);
+    background: var(--champagne-pale);
+    color: var(--emerald);
+    box-shadow: none;
+}
+
+.btn-auth-outline:hover {
+    box-shadow: none;
+}
+
+.hero-section {
+    min-height: min(780px, 88vh);
+    background: var(--emerald-dark);
+}
+
+.hero-live-wallpaper,
+.hero-live-wallpaper::before {
+    background-color: var(--emerald-dark);
+}
+
+.hero-live-wallpaper::after {
+    background:
+        linear-gradient(90deg, rgba(10, 54, 40, 0.72) 0%, rgba(10, 54, 40, 0.40) 55%, rgba(10, 54, 40, 0.22) 100%),
+        linear-gradient(0deg, rgba(10, 54, 40, 0.45), transparent 52%, rgba(10, 54, 40, 0.12));
+}
+
+.hero-content h1 {
+    color: var(--ivory);
+    font-family: var(--font-elegant);
+    font-size: clamp(3.2rem, 6.7vw, 6rem);
+    font-style: normal;
+    font-weight: 500;
+    letter-spacing: -0.035em;
+    line-height: 0.98;
+    text-shadow: 0 3px 22px rgba(10, 54, 40, 0.26);
+}
+
+.hero-content h1 span {
+    color: var(--champagne-pale);
+    font-family: var(--font-elegant);
+    font-style: italic;
+    text-shadow: none;
+}
+
+.hero-content p {
+    max-width: 720px;
+    margin-right: auto;
+    margin-left: auto;
+    color: var(--ivory);
+    font-family: var(--font-body);
+    font-size: 1.08rem;
+    line-height: 1.75;
+    text-shadow: 0 2px 10px rgba(10, 54, 40, 0.22);
+}
+
+.hero-corner-greeting,
+.floating-oval-pill,
+.floating-meta-ovals .floating-oval-chip,
+.hero-user-status {
+    border: 1px solid rgba(230, 211, 163, 0.58);
+    background: rgba(10, 54, 40, 0.72);
+    color: var(--ivory);
+    box-shadow: 0 8px 22px rgba(10, 54, 40, 0.15);
+}
+
+.corner-greeting-circle {
+    background: var(--champagne);
+    box-shadow: none;
+}
+
+.corner-greeting-text strong,
+.corner-greeting-text small,
+.floating-oval-chip,
+.hero-user-status {
+    color: var(--ivory);
+}
+
+.floating-oval-pill,
+.floating-oval-pill i,
+.floating-oval-chip i,
+.hero-user-status i {
+    color: var(--champagne-pale);
+}
+
+.hero-location-edit-btn {
+    min-height: 44px;
+    border: 1px solid var(--champagne);
+    background: rgba(200, 169, 106, 0.16);
+    color: var(--champagne-pale);
+}
+
+.hero-tagline {
+    border-color: rgba(230, 211, 163, 0.62) !important;
+    background: rgba(10, 54, 40, 0.72) !important;
+    color: var(--champagne-pale) !important;
+    font-family: var(--font-body);
+    font-size: 0.74rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.destination-card,
+.live-place-card,
+.budget-card,
+.trip-box,
+.itinerary-card,
+.route-intel-card,
+.budget-filter-card,
+.explore-controls-wrapper,
+.planner-wrapper,
+.trip-plan-overview,
+.trip-plan-empty,
+.trip-picked-card,
+.metric-item,
+.metric-item.highlight,
+.search-suggestions,
+.multi-section-header,
+.destination-details-container {
+    border: 1px solid var(--warm-border);
+    border-radius: 14px;
+    background: var(--white);
+    box-shadow: var(--shadow-sm);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+
+.destination-card,
+.live-place-card,
+.itinerary-card,
+.trip-box,
+.trip-picked-card,
+.payment-option {
+    transition: transform 300ms ease, box-shadow 300ms ease, border-color 300ms ease;
+}
+
+.destination-card:hover,
+.live-place-card:hover,
+.itinerary-card:hover,
+.trip-box:hover,
+.trip-picked-card:hover,
+.payment-option:hover {
+    border-color: var(--champagne);
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
+}
+
+.card-body h3,
+.live-place-card h4,
+.multi-section-title,
+.trip-box h3,
+.budget-card h3,
+.itinerary-body h3 {
+    color: var(--emerald);
+    font-family: var(--font-elegant);
+    font-weight: 600;
+}
+
+.card-body p,
+.live-place-card p,
+.trip-plan-heading p,
+.trip-plan-estimate-note,
+.trip-empty-state p,
+.trip-plan-empty p {
+    color: var(--sage-muted);
+}
+
+.card-badge.badge-party,
+.card-badge.badge-stay,
+.card-badge.badge-sightseeing {
+    border: 1px solid rgba(230, 211, 163, 0.82);
+    background: var(--emerald);
+    color: var(--ivory);
+}
+
+.rating-badge i,
+.m-label i,
+.live-place-category-label,
+.live-place-eyebrow,
+.trip-plan-eyebrow,
+.trip-plan-heading .trip-plan-eyebrow i,
+.budget-filter-title i,
+.footer-links h4 i {
+    color: var(--bronze);
+}
+
+.fee-badge,
+.live-place-category-label,
+.live-place-distance,
+.multi-section-count,
+.trip-picked-tag,
+.budget-badge-val,
+.trip-plan-eyebrow {
+    border-color: var(--warm-border);
+    background: var(--cream);
+}
+
+.filters-row-main .filter-box,
+.live-place-location-pickers label,
+.form-group label,
+.auth-field label,
+.trip-inclusion-fieldset legend,
+.metric-label,
+.route-metrics-grid .r-label,
+table th,
+thead th {
+    color: var(--sage-muted);
+    font-family: var(--font-body);
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+}
+
+.form-group input,
+.form-group select,
+.city-dropdown,
+.city-search-box input,
+.planner-search-input-row input,
+.live-place-location-pickers select,
+.auth-field input,
+.auth-field select,
+.phone-input-wrap,
+.auth-readonly-field {
+    border: 1px solid var(--warm-border);
+    background: var(--cream);
+    color: var(--ink);
+}
+
+.budget-slider::-webkit-slider-thumb,
+.budget-slider::-moz-range-thumb {
+    border-color: var(--white);
+    background: var(--emerald);
+    box-shadow: 0 0 0 3px rgba(200, 169, 106, 0.22);
+}
+
+.budget-pill,
+.pill-btn,
+.pill-stay-btn,
+.exp-tab-btn,
+.live-place-category-btn,
+.auth-tab-btn,
+.trip-inclusion-option,
+.payment-option,
+.contact-method-option span {
+    border-color: var(--warm-border);
+    background: var(--cream);
+    color: var(--sage-muted);
+}
+
+.budget-pill:hover,
+.pill-btn:hover,
+.pill-stay-btn:hover,
+.exp-tab-btn:hover,
+.live-place-category-btn:hover,
+.trip-inclusion-option:hover,
+.payment-option:hover,
+.contact-method-option span:hover {
+    border-color: var(--champagne);
+    color: var(--emerald);
+}
+
+.budget-pill.active,
+.pill-btn.active,
+.pill-stay-btn.active,
+.exp-tab-btn.active,
+.live-place-category-btn.active,
+.auth-tab-btn.active,
+.trip-inclusion-option:has(input:checked),
+.payment-option.selected,
+.contact-method-option input:checked + span,
+.signup-progress-step.active,
+.signup-progress-step.done {
+    border-color: var(--champagne);
+    background: var(--champagne-pale);
+    color: var(--emerald);
+    box-shadow: none;
+}
+
+.ownership-btn.active,
+.transport-btn.active {
+    border-color: var(--champagne);
+    background: var(--champagne-pale);
+    color: var(--emerald);
+    box-shadow: none;
+}
+
+.transport-btn.active i,
+.transport-btn.active strong,
+.transport-btn.active small {
+    color: var(--emerald);
+}
+
+.live-place-discovery {
+    border: 1px solid var(--warm-border);
+    border-radius: 14px;
+    background: var(--white);
+    box-shadow: var(--shadow-sm);
+}
+
+.explore-live-place-discovery {
+    border-top: 2px solid var(--champagne);
+    background: var(--white);
+}
+
+.live-place-heading h3 {
+    color: var(--emerald);
+    font-family: var(--font-elegant);
+    font-size: clamp(1.65rem, 2.5vw, 2.35rem);
+    font-weight: 500;
+}
+
+.live-place-eyebrow,
+.trip-plan-eyebrow {
+    color: var(--bronze);
+    font-family: var(--font-body);
+    font-size: 0.69rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+.live-place-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+}
+
+.live-place-eyebrow::before,
+.live-place-eyebrow::after {
+    width: 1.2rem;
+    border-top: 1px solid var(--champagne);
+    content: '';
+}
+
+.live-place-status {
+    color: var(--sage-muted);
+}
+
+.live-place-status.is-error,
+.trip-form-feedback.is-error,
+.auth-error,
+.error-message,
+[role="alert"] {
+    border-color: var(--dusty-rose);
+    color: var(--dark-rose);
+}
+
+.live-place-status.is-error,
+.trip-form-feedback.is-error,
+.error-message {
+    border-radius: 10px;
+    background: var(--pale-rose);
+}
+
+.live-place-detail-toggle,
+.live-place-actions a,
+.card-link,
+.btn-text {
+    color: var(--emerald);
+}
+
+.live-place-detail-toggle:hover,
+.live-place-actions a:hover,
+.card-link:hover,
+.btn-text:hover {
+    color: var(--emerald-hover);
+}
+
+.card-supporting-copy {
+    margin: 0.4rem 0 !important;
+    color: var(--sage-muted) !important;
+    font-size: 0.84rem !important;
+    font-weight: 500;
+    line-height: 1.5 !important;
+}
+
+.explore-empty-state {
+    grid-column: 1 / -1;
+    padding: 3.5rem 1.5rem;
+    border: 1px dashed var(--warm-border);
+    border-radius: 14px;
+    background: var(--white);
+    text-align: center;
+}
+
+.explore-empty-state > i {
+    margin-bottom: 1rem;
+    color: var(--sage);
+    font-size: 2.5rem;
+}
+
+.explore-empty-state h3 {
+    margin-bottom: 0.5rem;
+    color: var(--emerald);
+}
+
+.explore-empty-state p {
+    margin-bottom: 1.5rem;
+    color: var(--sage-muted);
+}
+
+.card-btn-view {
+    min-height: 44px;
+    border-top: 1px solid var(--warm-border);
+    color: var(--emerald);
+}
+
+.live-place-distance i,
+.live-place-category-label i,
+.live-place-attribution strong {
+    color: var(--bronze);
+}
+
+.trip-plan-overview,
+.trip-plan-empty,
+.budget-card,
+.summary-card,
+.route-intel-card,
+.trip-box,
+.itinerary-card {
+    background: var(--white);
+}
+
+.trip-budget-breakdown,
+.trip-plan-notices,
+.trip-picked-section,
+.trip-picked-card,
+.trip-allocation-preview,
+.auth-db-hint,
+.phone-prefix,
+.profile-form-grid,
+.payment-section,
+.auth-tabs,
+.auth-db-hint.auth-db-hint--ready {
+    border-color: var(--warm-border);
+    background: var(--cream);
+}
+
+.trip-budget-line,
+.budget-card li,
+.trip-empty-state,
+table th,
+table td {
+    border-color: var(--warm-border);
+}
+
+.trip-budget-line:hover,
+.budget-card li:hover,
+tbody tr:hover {
+    background: var(--ivory);
+}
+
+.metric-value,
+#live-distance,
+#live-duration,
+#live-transport-cost,
+#budget-value-display,
+.budget-badge-val,
+.trip-budget-line strong,
+.trip-picked-cost,
+.summary-card strong {
+    color: var(--emerald);
+    font-family: var(--font-elegant);
+    font-size: 1.5em;
+    font-variant-numeric: lining-nums tabular-nums;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+}
+
+.metric-item {
+    border-top: 2px solid var(--champagne);
+}
+
+.metric-item.highlight {
+    border-top: 2px solid var(--champagne);
+    background: var(--white);
+}
+
+.route-metrics-grid .r-label,
+.metric-label {
+    font-family: var(--font-body);
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    border: 1px solid var(--warm-border);
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--white);
+}
+
+table th,
+thead th {
+    padding: 0.8rem 1rem;
+    background: var(--cream);
+    text-align: left;
+}
+
+table td {
+    padding: 0.8rem 1rem;
+    color: var(--ink);
+}
+
+tbody tr:hover {
+    background: var(--ivory);
+}
+
+.modal-backdrop,
+#auth-modal.modal-backdrop,
+#profile-location-modal.modal-backdrop {
+    background: rgba(10, 54, 40, 0.76);
+    backdrop-filter: blur(7px);
+}
+
+.modal-card,
+.auth-card {
+    border: 1px solid var(--warm-border);
+    border-radius: 20px;
+    background: var(--white);
+    box-shadow: 0 24px 60px rgba(10, 54, 40, 0.22);
+    color: var(--ink);
+    backdrop-filter: none;
+}
+
+.modal-card h2,
+.modal-card h3,
+.auth-card h2,
+.auth-card h3,
+.auth-step-title,
+.profile-modal-header h3 {
+    color: var(--emerald);
+    font-family: var(--font-elegant);
+    font-size: clamp(1.65rem, 3vw, 2.3rem);
+    font-weight: 500;
+}
+
+.modal-close,
+.auth-modal-close {
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--warm-border);
+    background: var(--cream);
+    color: var(--sage-muted);
+}
+
+.auth-subtitle,
+.auth-step-sub,
+.auth-field label,
+.payment-section-label,
+.payment-option span,
+.payment-option small,
+.profile-modal-header p {
+    color: var(--sage-muted);
+}
+
+.auth-tab-btn.active {
+    background: var(--emerald);
+    color: var(--ivory);
+}
+
+.auth-card .auth-error {
+    border: 1px solid var(--dusty-rose);
+    border-radius: 10px;
+    padding: 0.45rem 0.65rem;
+    background: var(--pale-rose);
+    color: var(--dark-rose);
+}
+
+.auth-db-hint.auth-db-hint--ready,
+.auth-db-hint.auth-db-hint--ready i {
+    color: var(--emerald);
+}
+
+.user-pill,
+.user-pill-avatar {
+    border-color: var(--warm-border);
+    background: var(--white);
+    color: var(--emerald);
+}
+
+.user-pill-avatar,
+.success-avatar,
+.otp-bot-avatar,
+.otp-bot-badge {
+    background: var(--emerald);
+    color: var(--ivory);
+}
+
+.success-check {
+    background: var(--sage);
+}
+
+.otp-bot-bubble {
+    border-color: var(--warm-border);
+    background: var(--cream);
+}
+
+.otp-bot-sender,
+.success-name,
+.success-badges span,
+.success-badges span i {
+    color: var(--emerald);
+}
+
+.success-badges span {
+    border-color: var(--warm-border);
+    background: var(--cream);
+}
+
+.footer {
+    border-top: 2px solid var(--champagne);
+    background: var(--emerald-dark);
+    color: var(--ivory);
+}
+
+.footer h4,
+.footer .logo,
+.footer .logo span,
+.footer p,
+.footer a,
+.footer-brand p,
+.footer-bottom {
+    color: var(--ivory);
+}
+
+.footer a:hover,
+.footer-links h4 i {
+    color: var(--champagne-pale);
+}
+
+.tm-toast {
+    border: 1px solid var(--warm-border);
+    border-radius: 12px;
+    background: var(--white);
+    color: var(--ink);
+    box-shadow: var(--shadow-md);
+}
+
+.tm-toast--info,
+.tm-toast--success {
+    border-color: var(--sage);
+}
+
+@media (max-width: 768px) {
+    .section {
+        padding: 4rem 1.1rem;
+    }
+
+    .section-alt {
+        padding-right: 1.1rem;
+        padding-left: 1.1rem;
+    }
+
+    .section-header {
+        margin-bottom: 2rem;
+    }
+
+    .section-header h2 {
+        font-size: clamp(2rem, 8vw, 2.75rem);
+    }
+
+    .nav-container {
+        padding-right: 1rem;
+        padding-left: 1rem;
+    }
+
+    .hero-section {
+        min-height: 700px;
+    }
+
+    .hero-content h1 {
+        font-size: clamp(3.2rem, 13vw, 5rem);
+    }
+
+    .explore-controls-wrapper,
+    .budget-filter-card,
+    .planner-wrapper {
+        padding: 1.15rem;
+    }
+
+    .destinations-grid,
+    .live-place-results,
+    .itinerary-grid,
+    .budget-container {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .live-place-heading {
+        align-items: stretch;
+    }
+
+    .live-place-heading .live-place-search-btn {
+        align-self: stretch;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}

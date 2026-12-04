@@ -8,12 +8,13 @@
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,400..600&family=Montserrat:wght@500..900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
     <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <!-- Stylesheet -->
     <link rel="stylesheet" href="style.css?v=5">
     <link rel="stylesheet" href="auth.css?v=5">
+    <link rel="stylesheet" href="design-system.css?v=1">
 </head>
 
 <body>
@@ -32,16 +33,6 @@
                 <a href="#budget">Budget</a>
                 <a href="#trips">My Trips</a>
             </nav>
-
-            <!-- THEME SWITCHER -->
-            <div class="theme-switch-wrapper">
-                <button id="theme-sunset" class="theme-toggle-btn active" data-set-theme="sunset" title="Sunset Horizon Theme">
-                    <i class="fa-solid fa-sun"></i> <span>Sunset</span>
-                </button>
-                <button id="theme-midnight" class="theme-toggle-btn" data-set-theme="midnight" title="Midnight Luxury Theme">
-                    <i class="fa-solid fa-moon"></i> <span>Midnight</span>
-                </button>
-            </div>
 
             <!-- AUTH NAV BUTTONS -->
             <div class="auth-nav-area">
@@ -117,7 +108,7 @@
         <!-- EXPLORE POPULAR DESTINATIONS -->
         <section id="explore" class="section">
             <div class="section-header">
-                <span class="hero-tagline" style="margin-bottom: 0.8rem; background: rgba(249, 115, 22, 0.2); border-color: rgba(249, 115, 22, 0.4); color: var(--text-main);">
+                <span class="hero-tagline">
                     <i class="fa-solid fa-database"></i> Comprehensive All-India Dataset • 1,290+ Sightseeing Attractions • 1,400+ Party Venues • 2,000+ Stays
                 </span>
                 <h2>Explore Destinations, Nightlife & Accommodations Across India</h2>
@@ -444,9 +435,9 @@
                     <div id="route-intel-box" class="route-intel-card">
                         <div class="route-header">
                             <div class="route-cities">
-                                <span id="route-from"><i class="fa-solid fa-circle-dot" style="color: #10b981;"></i> Select Starting Point</span>
+                                <span id="route-from"><i class="fa-solid fa-circle-dot"></i> Select Starting Point</span>
                                 <i class="fa-solid fa-arrow-right-long route-arrow"></i>
-                                <span id="route-to"><i class="fa-solid fa-location-dot" style="color: #ef4444;"></i> Select Destination</span>
+                                <span id="route-to"><i class="fa-solid fa-location-dot"></i> Select Destination</span>
                             </div>
                             <span id="route-mode-badge" class="badge-pill">🚗 Car (Own)</span>
                         </div>
@@ -692,22 +683,22 @@
 
                     <div class="modal-metrics-grid">
                         <div class="modal-metric">
-                            <span class="m-label"><i class="fa-solid fa-star" style="color: #f59e0b;"></i> Rating</span>
+                            <span class="m-label"><i class="fa-solid fa-star"></i> Rating</span>
                             <strong id="modal-rating">4.6 / 5.0</strong>
                             <small id="modal-reviews">2.6L+ reviews</small>
                         </div>
                         <div class="modal-metric">
-                            <span class="m-label"><i class="fa-solid fa-ticket" style="color: #10b981;"></i> Entry Fee</span>
+                            <span class="m-label"><i class="fa-solid fa-ticket"></i> Entry Fee</span>
                             <strong id="modal-fee">Free Entry</strong>
                             <small>Per person</small>
                         </div>
                         <div class="modal-metric">
-                            <span class="m-label"><i class="fa-solid fa-clock" style="color: #0284c7;"></i> Time Needed</span>
+                            <span class="m-label"><i class="fa-solid fa-clock"></i> Time Needed</span>
                             <strong id="modal-time">2.0 hrs</strong>
                             <small>Avg. duration</small>
                         </div>
                         <div class="modal-metric">
-                            <span class="m-label"><i class="fa-solid fa-sun" style="color: #f97316;"></i> Best Time</span>
+                            <span class="m-label"><i class="fa-solid fa-sun"></i> Best Time</span>
                             <strong id="modal-best-time">Evening</strong>
                             <small>Recommended</small>
                         </div>
