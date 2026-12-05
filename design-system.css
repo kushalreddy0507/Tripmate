@@ -368,7 +368,7 @@ textarea:focus,
 }
 
 .hero-section {
-    min-height: min(780px, 88vh);
+    min-height: min(48.75rem, calc(100dvh - 4.75rem));
     background: var(--emerald-dark);
 }
 
@@ -1040,7 +1040,7 @@ tbody tr:hover {
     }
 
     .hero-section {
-        min-height: 700px;
+        min-height: calc(100dvh - 4.75rem - env(safe-area-inset-top, 0px));
     }
 
     .hero-content h1 {
@@ -1077,5 +1077,298 @@ tbody tr:hover {
         animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
+    }
+}
+
+/* Responsive foundation: start with a phone layout, then expand at 480, 768,
+   and 1024px. Keep intrinsic content from forcing the page wider than its viewport. */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html {
+    min-width: 0;
+    scroll-padding-top: calc(6rem + env(safe-area-inset-top, 0px));
+}
+
+body {
+    width: 100%;
+    min-width: 0;
+    min-height: 100dvh;
+}
+
+body > *,
+main,
+section,
+.section,
+.section-alt,
+.nav-container,
+.hero-content,
+.explore-controls-wrapper,
+.planner-wrapper,
+.live-place-discovery,
+.live-place-results,
+.destinations-grid,
+.itinerary-grid,
+.budget-container,
+.modal-card,
+.auth-card,
+.footer-container {
+    min-width: 0;
+    max-width: 100%;
+}
+
+img,
+picture,
+video,
+canvas,
+iframe,
+svg {
+    max-width: 100%;
+}
+
+img,
+video {
+    height: auto;
+}
+
+button,
+input,
+select,
+textarea {
+    max-width: 100%;
+}
+
+/* iOS Safari zooms when editable controls use text smaller than 16px. */
+input,
+select,
+textarea {
+    font-size: 1rem !important;
+}
+
+button,
+.btn,
+.btn-text,
+.navbar a,
+.footer-links a,
+.card-btn-view,
+.live-place-category-btn,
+.live-place-search-btn,
+.modal-close,
+.auth-modal-close,
+[role="button"] {
+    min-height: 44px;
+}
+
+button,
+.btn,
+.btn-text,
+.navbar a,
+.footer-links a,
+.card-btn-view,
+[role="button"] {
+    min-width: 44px;
+}
+
+.navbar a,
+.footer-links a {
+    display: inline-flex;
+    align-items: center;
+    min-width: 44px;
+}
+
+.header {
+    padding-top: env(safe-area-inset-top, 0px);
+}
+
+.nav-container {
+    width: 100%;
+    padding-inline: clamp(1rem, 4vw, 1.5rem);
+}
+
+.section {
+    width: 100%;
+    padding-inline: clamp(1rem, 4vw, 1.5rem);
+}
+
+.hero-content h1 {
+    font-size: clamp(2.25rem, 10vw, 4rem);
+}
+
+.hero-actions {
+    width: 100%;
+    align-items: center;
+}
+
+.hero-actions .btn {
+    max-width: 100%;
+}
+
+.destinations-grid,
+.itinerary-grid,
+.live-place-results,
+.budget-container,
+.trips-grid {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.detail-card,
+.modal-grid {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.detail-img,
+.modal-img-wrapper {
+    min-width: 0;
+}
+
+.live-place-heading,
+.live-place-controls,
+.live-place-location-pickers {
+    min-width: 0;
+    flex-wrap: wrap;
+}
+
+.live-place-location-pickers > label {
+    flex: 1 1 12rem;
+    min-width: 0;
+}
+
+.live-place-location-pickers select {
+    width: 100%;
+    min-width: 0;
+}
+
+.live-place-search-btn {
+    max-width: 100%;
+}
+
+.modal-backdrop,
+#auth-modal.modal-backdrop,
+#profile-location-modal.modal-backdrop {
+    overflow-y: auto;
+    padding: max(1rem, env(safe-area-inset-top, 0px))
+        max(1rem, env(safe-area-inset-right, 0px))
+        max(1rem, env(safe-area-inset-bottom, 0px))
+        max(1rem, env(safe-area-inset-left, 0px));
+}
+
+.modal-card,
+.auth-card {
+    width: 100%;
+    max-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 2rem);
+    overflow-y: auto;
+}
+
+.tm-toast {
+    width: min(calc(100% - 2rem), 30rem);
+    max-width: 100%;
+    white-space: normal;
+    bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+}
+
+.footer {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+@media (min-width: 480px) {
+    .section {
+        padding-block: 4.5rem;
+    }
+
+    .hero-actions .btn {
+        flex: 0 1 auto;
+    }
+}
+
+@media (min-width: 768px) {
+    .hero-content h1 {
+        font-size: clamp(3.2rem, 6.7vw, 6rem);
+    }
+
+    .destinations-grid,
+    .itinerary-grid,
+    .live-place-results,
+    .budget-container,
+    .trips-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .detail-card,
+    .modal-grid {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    }
+}
+
+@media (min-width: 1024px) {
+    .nav-container,
+    .footer-container {
+        padding-inline: clamp(1.5rem, 4vw, 2.5rem);
+    }
+
+    .destinations-grid,
+    .itinerary-grid,
+    .live-place-results {
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 18.75rem), 1fr));
+    }
+
+    .budget-container {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 767px) {
+    body {
+        background-attachment: scroll;
+    }
+
+    .hero-section {
+        min-height: calc(100dvh - 4.75rem - env(safe-area-inset-top, 0px));
+        padding-inline: clamp(1rem, 4vw, 1.5rem);
+    }
+
+    .section-alt {
+        padding-inline: clamp(1rem, 4vw, 1.5rem);
+    }
+
+    .modal-info {
+        padding: clamp(1rem, 5vw, 1.5rem);
+    }
+}
+
+@media (max-width: 480px) {
+    .hero-content h1 {
+        font-size: clamp(2.25rem, 10vw, 2.75rem);
+        overflow-wrap: anywhere;
+    }
+
+    .hero-actions .btn {
+        flex: 1 1 100%;
+        width: 100%;
+    }
+
+    .auth-card {
+        padding: 1.25rem 1rem 1.5rem;
+    }
+}
+
+@media (max-width: 380px) {
+    .nav-container {
+        gap: 0.35rem;
+    }
+
+    .auth-nav-area {
+        margin-left: 0;
+    }
+
+    .auth-nav-btns {
+        gap: 0.35rem;
+    }
+
+    .auth-nav-btns .btn-auth-outline,
+    .auth-nav-btns .btn-auth-primary {
+        padding-inline: 0.6rem;
     }
 }

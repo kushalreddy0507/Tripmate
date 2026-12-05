@@ -3,7 +3,9 @@
    ========================================================================== */
 
 /* Base layout and component styles. Shared theme tokens live in design-system.css. */
-* {
+*,
+*::before,
+*::after {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
@@ -19,8 +21,8 @@ body {
     background: var(--bg-overlay), var(--bg-image) center center / cover no-repeat fixed;
     color: var(--text-main);
     line-height: 1.6;
-    overflow-x: hidden;
-    min-height: 100vh;
+    width: 100%;
+    min-height: 100dvh;
     transition: background 0.5s ease, color 0.3s ease;
 }
 
@@ -239,7 +241,7 @@ img {
 /* 5. Hero Section + Photo Wallpaper */
 .hero-section {
     position: relative;
-    min-height: 92vh;
+    min-height: 92dvh;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -455,7 +457,7 @@ img {
         top: 0.85rem;
         left: 0.85rem;
         padding: 0.35rem 0.9rem 0.35rem 0.35rem;
-        max-width: calc(100vw - 1.7rem);
+        max-width: calc(100% - 1.7rem);
     }
     .corner-greeting-circle {
         width: 36px;
@@ -835,7 +837,7 @@ img {
 /* 6. Explore Destinations */
 .destinations-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18.75rem), 1fr));
     gap: 2rem;
 }
 
@@ -859,7 +861,7 @@ img {
 
 .card-img-wrapper {
     position: relative;
-    height: 220px;
+    aspect-ratio: 16 / 9;
     overflow: hidden;
 }
 
@@ -1025,7 +1027,7 @@ img {
     box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
     width: 100%;
     max-width: 860px;
-    max-height: 90vh;
+    max-height: 90dvh;
     overflow-y: auto;
     position: relative;
     animation: modalSlideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
@@ -1067,7 +1069,8 @@ img {
 
 .modal-img-wrapper {
     position: relative;
-    min-height: 320px;
+    min-height: 0;
+    aspect-ratio: 4 / 3;
 }
 
 .modal-img-wrapper img {
@@ -1172,7 +1175,8 @@ img {
         grid-template-columns: 1fr;
     }
     .modal-img-wrapper {
-        min-height: 220px;
+        min-height: 0;
+        aspect-ratio: 16 / 10;
     }
     .modal-info {
         padding: 1.5rem;
@@ -1208,7 +1212,8 @@ img {
 
 .detail-img {
     height: 100%;
-    min-height: 280px;
+    min-height: 0;
+    aspect-ratio: 4 / 3;
 }
 
 .detail-img img {
@@ -1540,7 +1545,7 @@ img {
 /* 9. Itinerary */
 .itinerary-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18.75rem), 1fr));
     gap: 2rem;
 }
 
@@ -1667,7 +1672,7 @@ img {
 
 .live-place-search-btn {
     flex: 0 0 auto;
-    min-height: 42px;
+    min-height: 44px;
     padding: 0.65rem 1rem;
 }
 
@@ -1688,15 +1693,16 @@ img {
 }
 
 .live-place-location-pickers select {
-    min-width: 190px;
-    min-height: 40px;
+    width: min(100%, 12rem);
+    min-width: 0;
+    min-height: 44px;
     padding: 0.45rem 0.65rem;
     border: 1px solid var(--border-color);
     border-radius: 9px;
     background: var(--bg-card);
     color: var(--text-main);
     font: inherit;
-    font-size: 0.8rem;
+    font-size: 1rem;
 }
 
 .live-place-search-btn:disabled {
@@ -1717,7 +1723,7 @@ img {
 }
 
 .live-place-category-btn {
-    min-height: 40px;
+    min-height: 44px;
     padding: 0.55rem 0.8rem;
     border: 1px solid var(--border-color);
     border-radius: 999px;

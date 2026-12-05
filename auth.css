@@ -178,7 +178,7 @@
     padding: 2rem 2rem 2.2rem;
     width: 100%;
     max-width: 480px;
-    max-height: 90vh;
+    max-height: 90dvh;
     overflow-y: auto;
     position: relative;
     backdrop-filter: blur(20px);
